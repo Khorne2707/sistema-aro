@@ -17,10 +17,21 @@ return Application::configure(basePath: dirname(__DIR__))
             'subscribed' => \App\Http\Middleware\EnsureTeamIsSubscribed::class,
         ]);
 
-        $middleware->validateCsrfTokens(except: [
+        $middleware->preventRequestForgery(except: [
             'stripe/webhook',
             'webhooks/chatwoot/*',
         ]);
+
+        // Railway (y la mayoría de plataformas en la nube) terminan HTTPS en su
+        // proxy de borde y reenvían HTTP puro internamente. Sin confiar en el
+        // proxy, Laravel cree que cada request es insegura: rompe cookies
+        // seguras y genera URLs http:// en vez de https://.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR |
+            Request::HEADER_X_FORWARDED_HOST |
+            Request::HEADER_X_FORWARDED_PORT |
+            Request::HEADER_X_FORWARDED_PROTO);
+
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
