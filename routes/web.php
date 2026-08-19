@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\ChatwootWebhookController;
+use App\Http\Controllers\ProposalPdfController;
+use App\Http\Controllers\SubscriptionController;
+use App\Livewire\Crm\Companies;
+use App\Livewire\Crm\ContactShow;
+use App\Livewire\Crm\Contacts;
+use App\Livewire\Crm\Deals;
+use App\Livewire\Crm\Inbox;
+use App\Livewire\Crm\ProposalShow;
+use App\Livewire\Crm\Proposals;
+use App\Livewire\Crm\Reports;
+use Illuminate\Support\Facades\Route;
+use Laravel\Cashier\Http\Controllers\WebhookController;
+
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])->name('cashier.webhook');
+Route::post('/webhooks/chatwoot/{team}', [ChatwootWebhookController::class, 'handle'])->name('chatwoot.webhook');
+
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'verified',
+])->group(function () {
+    Route::get('/suscripcion', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::post('/suscripcion', [SubscriptionController::class, 'store'])->name('subscription.store');
+
+    Route::middleware('subscribed')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('dashboard');
+        })->name('dashboard');
+
+        Route::prefix('crm')->name('crm.')->group(function () {
+            Route::get('/empresas', Companies::class)->name('companies.index');
+
+            Route::get('/contactos', Contacts::class)->name('contacts.index');
+            Route::get('/contactos/{contact}', ContactShow::class)->name('contacts.show');
+
+            Route::get('/negocios', Deals::class)->name('deals.index');
+
+            Route::get('/propuestas', Proposals::class)->name('proposals.index');
+            Route::get('/propuestas/{proposal}', ProposalShow::class)->name('proposals.show');
+            Route::get('/propuestas/{proposal}/pdf', [ProposalPdfController::class, 'show'])->name('proposals.pdf');
+
+            Route::get('/mensajes', Inbox::class)->name('inbox.index');
+
+            Route::get('/reportes', Reports::class)->name('reports.index');
+        });
+    });
+});

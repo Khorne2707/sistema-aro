@@ -1,0 +1,59 @@
+<div class="py-12">
+  <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <h3 class="text-lg font-semibold text-gray-900 mb-6">Bandeja de Mensajes</h3>
+
+    @if (! $team->chatwoot_account_id)
+        <div class="bg-white border border-gray-200 rounded-lg p-8 text-center">
+            <p class="text-gray-600 mb-4">
+                Activa la bandeja unificada para leer, responder y filtrar mensajes de WhatsApp, Instagram y Facebook Messenger de tus clientes.
+            </p>
+            <button
+                wire:click="activate"
+                wire:loading.attr="disabled"
+                class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 disabled:opacity-50"
+            >
+                <span wire:loading.remove wire:target="activate">Activar bandeja de mensajes</span>
+                <span wire:loading wire:target="activate">Activando…</span>
+            </button>
+        </div>
+    @else
+        <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6 flex items-center justify-between">
+            <p class="text-sm text-gray-600">
+                Tu bandeja está activa. Ábrela para conectar tus canales (WhatsApp, Instagram, Messenger) y responder mensajes.
+            </p>
+            <button wire:click="open" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 whitespace-nowrap">
+                Abrir bandeja &rarr;
+            </button>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contacto</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Canal</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Último mensaje</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    @forelse ($conversations as $conversation)
+                        <tr>
+                            <td class="px-6 py-4 text-sm text-gray-900">{{ $conversation->contact_name ?? $conversation->contact?->name ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500 capitalize">{{ $conversation->channel ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ $conversation->last_message_preview ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500 capitalize">{{ $conversation->status }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
+                                Sin conversaciones todavía. Conecta un canal desde la bandeja para empezar a recibir mensajes.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    @endif
+  </div>
+</div>

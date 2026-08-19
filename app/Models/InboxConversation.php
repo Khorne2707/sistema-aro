@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\BelongsToTeam;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class InboxConversation extends Model
+{
+    use BelongsToTeam;
+
+    protected $fillable = [
+        'team_id',
+        'contact_id',
+        'chatwoot_conversation_id',
+        'channel',
+        'contact_name',
+        'status',
+        'last_message_preview',
+        'last_message_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'last_message_at' => 'datetime',
+        ];
+    }
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class);
+    }
+}
