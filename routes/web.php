@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ChatwootWebhookController;
 use App\Http\Controllers\ProposalPdfController;
+use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
 use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
@@ -49,6 +50,7 @@ Route::middleware([
             Route::get('/mensajes', Inbox::class)->name('inbox.index');
 
             Route::get('/reportes', Reports::class)->name('reports.index');
+            Route::get('/reportes/pdf', [ReportPdfController::class, 'show'])->name('reports.pdf');
         });
     });
 });

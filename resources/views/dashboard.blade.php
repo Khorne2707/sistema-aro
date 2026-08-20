@@ -53,9 +53,7 @@
             </div>
 
             <div class="mt-8 bg-white border border-gray-200 rounded-lg p-6">
-                <p class="text-sm text-gray-500">
-                    Los Empleados Digitales con IA (sugerencia de mensajes y generación de propuestas) están disponibles dentro de cada contacto, pero necesitan que se configure la clave de la API de Anthropic para poder responder.
-                </p>
+                <p class="text-sm text-gray-500">Los Empleados Digitales con IA (sugerencia de mensajes y generación de propuestas) están disponibles dentro de cada contacto.</p>
             </div>
         </div>
     </div>

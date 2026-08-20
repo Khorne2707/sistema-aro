@@ -1,10 +1,16 @@
 <div class="py-12">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-    <h3 class="text-lg font-semibold text-gray-900 mb-6">Reportes</h3>
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-semibold text-gray-900">Reportes</h3>
+        <a href="{{ route('crm.reports.pdf') }}" target="_blank"
+           class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition">
+            Exportar PDF
+        </a>
+    </div>
 
     {{-- Negocios --}}
     <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Negocios</h4>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
         <div class="bg-white border border-gray-200 rounded-lg p-5">
             <p class="text-xs text-gray-500 uppercase">Abiertos</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $dealsOpen }}</p>
@@ -21,6 +27,11 @@
             <p class="text-xs text-gray-500 uppercase">Tasa de cierre</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $winRate !== null ? $winRate.'%' : '—' }}</p>
         </div>
+    </div>
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-8">
+        @php $dealsMax = max($dealsWon, $dealsLost, 1); @endphp
+        <x-report-bar label="Ganados" :value="$dealsWon" :max="$dealsMax" color="bg-emerald-500" />
+        <x-report-bar label="Perdidos" :value="$dealsLost" :max="$dealsMax" color="bg-red-400" />
     </div>
 
     {{-- Seguimientos --}}
@@ -42,7 +53,7 @@
 
     {{-- Propuestas --}}
     <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Propuestas</h4>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
         <div class="bg-white border border-gray-200 rounded-lg p-5">
             <p class="text-xs text-gray-500 uppercase">Total</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $proposalsTotal }}</p>
@@ -60,10 +71,17 @@
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $proposalAcceptanceRate !== null ? $proposalAcceptanceRate.'%' : '—' }}</p>
         </div>
     </div>
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-8">
+        @php $proposalsMax = max($proposalsByStatus->max() ?? 0, 1); @endphp
+        <x-report-bar label="Borrador" :value="$proposalsByStatus['draft'] ?? 0" :max="$proposalsMax" color="bg-gray-400" />
+        <x-report-bar label="Enviada" :value="$proposalsByStatus['sent'] ?? 0" :max="$proposalsMax" color="bg-indigo-500" />
+        <x-report-bar label="Aceptada" :value="$proposalsByStatus['accepted'] ?? 0" :max="$proposalsMax" color="bg-emerald-500" />
+        <x-report-bar label="Rechazada" :value="$proposalsByStatus['rejected'] ?? 0" :max="$proposalsMax" color="bg-red-400" />
+    </div>
 
     {{-- Empleados Digitales --}}
     <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Empleados Digitales</h4>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
         <div class="bg-white border border-gray-200 rounded-lg p-5">
             <p class="text-xs text-gray-500 uppercase">Tareas ejecutadas</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $tasksTotal }}</p>
@@ -80,6 +98,13 @@
             <p class="text-xs text-gray-500 uppercase">En proceso</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $tasksByStatus['running'] ?? 0 }}</p>
         </div>
+    </div>
+    <div class="bg-white border border-gray-200 rounded-lg p-5">
+        @php $tasksMax = max($tasksByStatus->max() ?? 0, 1); @endphp
+        <x-report-bar label="Pendiente" :value="$tasksByStatus['pending'] ?? 0" :max="$tasksMax" color="bg-gray-400" />
+        <x-report-bar label="En proceso" :value="$tasksByStatus['running'] ?? 0" :max="$tasksMax" color="bg-indigo-500" />
+        <x-report-bar label="Completada" :value="$tasksByStatus['completed'] ?? 0" :max="$tasksMax" color="bg-emerald-500" />
+        <x-report-bar label="Fallida" :value="$tasksByStatus['failed'] ?? 0" :max="$tasksMax" color="bg-red-400" />
     </div>
   </div>
 </div>
