@@ -162,7 +162,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // Desactivado: alta manual mientras dure la venta directa/piloto.
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),
