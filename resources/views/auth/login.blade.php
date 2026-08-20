@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <x-authentication-card>
+    <x-authentication-card title="Bienvenido a ARO" subtitle="Automatización de negocios">
         <x-slot name="logo">
             <x-authentication-card-logo />
         </x-slot>
@@ -7,7 +7,7 @@
         <x-validation-errors class="mb-4" />
 
         @session('status')
-            <div class="mb-4 font-medium text-sm text-green-600">
+            <div class="mb-4 font-medium text-sm text-emerald-600">
                 {{ $value }}
             </div>
         @endsession
@@ -25,24 +25,22 @@
                 <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
             </div>
 
-            <div class="block mt-4">
+            <div class="flex items-center justify-between mt-4">
                 <label for="remember_me" class="flex items-center">
                     <x-checkbox id="remember_me" name="remember" />
-                    <span class="ms-2 text-sm text-gray-600">{{ __('Recuérdame') }}</span>
+                    <span class="ms-2 text-sm text-slate-600">{{ __('Recuérdame') }}</span>
                 </label>
-            </div>
 
-            <div class="flex items-center justify-end mt-4">
                 @if (Route::has('password.request'))
-                    <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                    <a class="text-sm text-accent hover:text-accent-hover rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent" href="{{ route('password.request') }}">
                         {{ __('¿Olvidaste tu contraseña?') }}
                     </a>
                 @endif
-
-                <x-button class="ms-4">
-                    {{ __('Iniciar sesión') }}
-                </x-button>
             </div>
+
+            <x-button class="w-full justify-center mt-6">
+                {{ __('Iniciar sesión') }}
+            </x-button>
         </form>
     </x-authentication-card>
 </x-guest-layout>

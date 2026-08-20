@@ -14,7 +14,14 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Geist', ...defaultTheme.fontFamily.sans],
+                mono: ['Geist Mono', ...defaultTheme.fontFamily.mono],
+            },
+            colors: {
+                accent: {
+                    DEFAULT: '#5E6AD2',
+                    hover: '#4F5BCC',
+                },
             },
         },
     },

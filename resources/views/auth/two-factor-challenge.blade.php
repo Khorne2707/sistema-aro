@@ -1,15 +1,15 @@
 <x-guest-layout>
-    <x-authentication-card>
+    <x-authentication-card title="Verificación en dos pasos" subtitle="Automatización de negocios">
         <x-slot name="logo">
             <x-authentication-card-logo />
         </x-slot>
 
         <div x-data="{ recovery: false }">
-            <div class="mb-4 text-sm text-gray-600" x-show="! recovery">
+            <div class="mb-4 text-sm text-slate-600" x-show="! recovery">
                 {{ __('Confirma el acceso a tu cuenta ingresando el código de autenticación proporcionado por tu aplicación de autenticación.') }}
             </div>
 
-            <div class="mb-4 text-sm text-gray-600" x-cloak x-show="recovery">
+            <div class="mb-4 text-sm text-slate-600" x-cloak x-show="recovery">
                 {{ __('Confirma el acceso a tu cuenta ingresando uno de tus códigos de recuperación de emergencia.') }}
             </div>
 
@@ -29,7 +29,7 @@
                 </div>
 
                 <div class="flex items-center justify-end mt-4">
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
+                    <button type="button" class="text-sm text-slate-500 hover:text-slate-700"
                                     x-show="! recovery"
                                     x-on:click="
                                         recovery = true;
@@ -38,7 +38,7 @@
                         {{ __('Usar un código de recuperación') }}
                     </button>
 
-                    <button type="button" class="text-sm text-gray-600 hover:text-gray-900 underline cursor-pointer"
+                    <button type="button" class="text-sm text-slate-500 hover:text-slate-700"
                                     x-cloak
                                     x-show="recovery"
                                     x-on:click="

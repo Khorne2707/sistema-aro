@@ -8,7 +8,7 @@
     </x-slot>
 
     <x-slot name="content">
-        <h3 class="text-lg font-medium text-gray-900">
+        <h3 class="text-lg font-medium text-slate-900">
             @if ($this->enabled)
                 @if ($showingConfirmation)
                     {{ __('Termina de activar la autenticación de dos factores.') }}
@@ -20,7 +20,7 @@
             @endif
         </h3>
 
-        <div class="mt-3 max-w-xl text-sm text-gray-600">
+        <div class="mt-3 max-w-xl text-sm text-slate-600">
             <p>
                 {{ __('Cuando la autenticación de dos factores está activada, se te pedirá un código seguro y aleatorio al iniciar sesión. Puedes obtener este código desde la aplicación Google Authenticator en tu teléfono.') }}
             </p>
@@ -28,7 +28,7 @@
 
         @if ($this->enabled)
             @if ($showingQrCode)
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
+                <div class="mt-4 max-w-xl text-sm text-slate-600">
                     <p class="font-semibold">
                         @if ($showingConfirmation)
                             {{ __('Para terminar de activar la autenticación de dos factores, escanea el siguiente código QR con la aplicación autenticadora de tu teléfono o ingresa la clave de configuración y proporciona el código OTP generado.') }}
@@ -42,7 +42,7 @@
                     {!! $this->user->twoFactorQrCodeSvg() !!}
                 </div>
 
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
+                <div class="mt-4 max-w-xl text-sm text-slate-600">
                     <p class="font-semibold">
                         {{ __('Clave de Configuración') }}: {{ decrypt($this->user->two_factor_secret) }}
                     </p>
@@ -62,13 +62,13 @@
             @endif
 
             @if ($showingRecoveryCodes)
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
+                <div class="mt-4 max-w-xl text-sm text-slate-600">
                     <p class="font-semibold">
                         {{ __('Guarda estos códigos de recuperación en un gestor de contraseñas seguro. Puedes usarlos para recuperar el acceso a tu cuenta si pierdes tu dispositivo de autenticación de dos factores.') }}
                     </p>
                 </div>
 
-                <div class="grid gap-1 max-w-xl mt-4 px-4 py-4 font-mono text-sm bg-gray-100 rounded-lg">
+                <div class="grid gap-1 max-w-xl mt-4 px-4 py-4 font-mono text-sm bg-slate-100 rounded-lg">
                     @foreach (json_decode(decrypt($this->user->two_factor_recovery_codes), true) as $code)
                         <div>{{ $code }}</div>
                     @endforeach

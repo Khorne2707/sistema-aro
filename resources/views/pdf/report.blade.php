@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <style>
         body { font-family: 'Helvetica', sans-serif; color: #1f2937; font-size: 12px; line-height: 1.5; }
-        .header { border-bottom: 2px solid #4f46e5; padding-bottom: 16px; margin-bottom: 24px; }
-        .header h1 { color: #4f46e5; font-size: 20px; margin: 0 0 4px; }
+        .header { border-bottom: 2px solid #5E6AD2; padding-bottom: 16px; margin-bottom: 24px; }
+        .header h1 { color: #5E6AD2; font-size: 20px; margin: 0 0 4px; }
         .meta { color: #6b7280; font-size: 11px; }
 
         h2.section { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin: 24px 0 8px; }
@@ -68,7 +68,7 @@
     <div class="bars">
         @php $proposalsMax = max($proposalsByStatus->max() ?? 0, 1); @endphp
         <x-report-bar-pdf label="Borrador" :value="$proposalsByStatus['draft'] ?? 0" :max="$proposalsMax" color="#9ca3af" />
-        <x-report-bar-pdf label="Enviada" :value="$proposalsByStatus['sent'] ?? 0" :max="$proposalsMax" color="#6366f1" />
+        <x-report-bar-pdf label="Enviada" :value="$proposalsByStatus['sent'] ?? 0" :max="$proposalsMax" color="#5E6AD2" />
         <x-report-bar-pdf label="Aceptada" :value="$proposalsByStatus['accepted'] ?? 0" :max="$proposalsMax" color="#10b981" />
         <x-report-bar-pdf label="Rechazada" :value="$proposalsByStatus['rejected'] ?? 0" :max="$proposalsMax" color="#f87171" />
     </div>
@@ -85,7 +85,7 @@
     <div class="bars">
         @php $tasksMax = max($tasksByStatus->max() ?? 0, 1); @endphp
         <x-report-bar-pdf label="Pendiente" :value="$tasksByStatus['pending'] ?? 0" :max="$tasksMax" color="#9ca3af" />
-        <x-report-bar-pdf label="En proceso" :value="$tasksByStatus['running'] ?? 0" :max="$tasksMax" color="#6366f1" />
+        <x-report-bar-pdf label="En proceso" :value="$tasksByStatus['running'] ?? 0" :max="$tasksMax" color="#5E6AD2" />
         <x-report-bar-pdf label="Completada" :value="$tasksByStatus['completed'] ?? 0" :max="$tasksMax" color="#10b981" />
         <x-report-bar-pdf label="Fallida" :value="$tasksByStatus['failed'] ?? 0" :max="$tasksMax" color="#f87171" />
     </div>

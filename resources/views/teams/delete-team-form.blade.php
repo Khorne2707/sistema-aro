@@ -8,7 +8,7 @@
     </x-slot>
 
     <x-slot name="content">
-        <div class="max-w-xl text-sm text-gray-600">
+        <div class="max-w-xl text-sm text-slate-600">
             {{ __('Una vez que una empresa es eliminada, todos sus recursos y datos se eliminarán de forma permanente. Antes de eliminar esta empresa, descarga cualquier dato o información relacionada con ella que desees conservar.') }}
         </div>
 

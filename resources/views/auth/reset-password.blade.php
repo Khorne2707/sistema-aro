@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <x-authentication-card>
+    <x-authentication-card title="Restablecer contraseña" subtitle="Automatización de negocios">
         <x-slot name="logo">
             <x-authentication-card-logo />
         </x-slot>
@@ -26,11 +26,9 @@
                 <x-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             </div>
 
-            <div class="flex items-center justify-end mt-4">
-                <x-button>
-                    {{ __('Restablecer Contraseña') }}
-                </x-button>
-            </div>
+            <x-button class="w-full justify-center mt-6">
+                {{ __('Restablecer contraseña') }}
+            </x-button>
         </form>
     </x-authentication-card>
 </x-guest-layout>

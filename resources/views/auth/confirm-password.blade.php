@@ -1,10 +1,10 @@
 <x-guest-layout>
-    <x-authentication-card>
+    <x-authentication-card title="Confirma tu contraseña" subtitle="Automatización de negocios">
         <x-slot name="logo">
             <x-authentication-card-logo />
         </x-slot>
 
-        <div class="mb-4 text-sm text-gray-600">
+        <div class="mb-4 text-sm text-slate-600">
             {{ __('Esta es un área segura de la aplicación. Confirma tu contraseña antes de continuar.') }}
         </div>
 
@@ -18,11 +18,9 @@
                 <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" autofocus />
             </div>
 
-            <div class="flex justify-end mt-4">
-                <x-button class="ms-4">
-                    {{ __('Confirmar') }}
-                </x-button>
-            </div>
+            <x-button class="w-full justify-center mt-6">
+                {{ __('Confirmar') }}
+            </x-button>
         </form>
     </x-authentication-card>
 </x-guest-layout>

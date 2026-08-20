@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <style>
         body { font-family: 'Helvetica', sans-serif; color: #1f2937; font-size: 13px; line-height: 1.6; }
-        .header { border-bottom: 2px solid #4f46e5; padding-bottom: 16px; margin-bottom: 24px; }
-        .header h1 { color: #4f46e5; font-size: 20px; margin: 0 0 4px; }
+        .header { border-bottom: 2px solid #5E6AD2; padding-bottom: 16px; margin-bottom: 24px; }
+        .header h1 { color: #5E6AD2; font-size: 20px; margin: 0 0 4px; }
         .meta { color: #6b7280; font-size: 12px; }
         .content { white-space: pre-wrap; }
         .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 11px; text-align: center; }
