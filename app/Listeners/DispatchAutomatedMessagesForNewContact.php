@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Events\ContactCreated;
 use App\Jobs\SendAutomatedMessage;
 use App\Models\MessageTemplate;
+use App\Services\MessageAutomationService;
 
 class DispatchAutomatedMessagesForNewContact
 {
@@ -19,5 +20,7 @@ class DispatchAutomatedMessagesForNewContact
         foreach ($templates as $template) {
             SendAutomatedMessage::dispatchSync($event->contact, $template);
         }
+
+        app(MessageAutomationService::class)->maybeSendForStatusChange($event->contact);
     }
 }

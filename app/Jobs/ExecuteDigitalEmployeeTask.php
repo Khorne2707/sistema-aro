@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\DigitalEmployees\Tasks\DraftFollowupMessageTask;
+use App\DigitalEmployees\Tasks\DraftMessageTemplateTask;
 use App\DigitalEmployees\Tasks\DraftProposalTask;
 use App\Models\DigitalEmployeeTask;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,7 +14,7 @@ class ExecuteDigitalEmployeeTask implements ShouldQueue
     use Queueable;
 
     protected const HANDLERS = [
-        'draft_followup_message' => DraftFollowupMessageTask::class,
+        'draft_message_template' => DraftMessageTemplateTask::class,
         'draft_proposal' => DraftProposalTask::class,
     ];
 

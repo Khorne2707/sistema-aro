@@ -4,6 +4,7 @@ use App\Http\Controllers\ChatwootWebhookController;
 use App\Http\Controllers\ProposalPdfController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Middleware\CheckRecurringMessages;
 use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
 use App\Livewire\Crm\Contacts;
@@ -31,7 +32,7 @@ Route::middleware([
     Route::get('/suscripcion', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::post('/suscripcion', [SubscriptionController::class, 'store'])->name('subscription.store');
 
-    Route::middleware('subscribed')->group(function () {
+    Route::middleware(['subscribed', CheckRecurringMessages::class])->group(function () {
         Route::get('/dashboard', function () {
             return view('dashboard');
         })->name('dashboard');

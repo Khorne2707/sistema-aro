@@ -22,7 +22,15 @@ class Contact extends Model
         'phone',
         'source',
         'follow_up_status',
+        'automation_paused_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'automation_paused_at' => 'datetime',
+        ];
+    }
 
     protected $dispatchesEvents = [
         'created' => ContactCreated::class,

@@ -4,6 +4,7 @@ namespace App\Livewire\Crm;
 
 use App\Models\Company;
 use App\Models\Contact;
+use App\Services\MessageAutomationService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -55,6 +56,16 @@ class Contacts extends Component
     public function delete(Contact $contact): void
     {
         $contact->delete();
+    }
+
+    public function updateFollowUpStatus(Contact $contact, string $status, MessageAutomationService $automation): void
+    {
+        if (! in_array($status, ['nuevo_prospecto', 'sin_contestar', 'en_proceso_venta'], true)) {
+            return;
+        }
+
+        $contact->update(['follow_up_status' => $status]);
+        $automation->maybeSendForStatusChange($contact);
     }
 
     public function render()

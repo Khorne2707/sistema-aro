@@ -10,10 +10,10 @@ class CreateDefaultDigitalEmployeeForTeam
     {
         $event->team->digitalEmployees()->createMany([
             [
-                'name' => 'Asistente de Seguimiento',
-                'role_description' => 'Redacta mensajes de seguimiento para tus contactos.',
-                'system_prompt' => 'Eres un asistente de ventas experto en seguimiento a prospectos para negocios en México. Redactas mensajes breves, cálidos y profesionales en español, listos para enviar por WhatsApp.',
-                'task_type' => 'draft_followup_message',
+                'name' => 'Redactor de Plantillas',
+                'role_description' => 'Genera borradores de mensajes automáticos de WhatsApp.',
+                'system_prompt' => 'Eres un asistente experto en redactar mensajes cortos de WhatsApp para negocios en México. Escribes en español, de forma natural, cálida y profesional, usando los marcadores {{nombre}}, {{telefono}} y {{empresa}} donde corresponda.',
+                'task_type' => 'draft_message_template',
             ],
             [
                 'name' => 'Redactor de Propuestas',

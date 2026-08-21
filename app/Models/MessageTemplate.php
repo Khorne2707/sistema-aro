@@ -14,6 +14,8 @@ class MessageTemplate extends Model
         'team_id',
         'name',
         'trigger',
+        'target_status',
+        'frequency_days',
         'channel',
         'content',
         'is_active',
@@ -23,6 +25,7 @@ class MessageTemplate extends Model
     {
         return [
             'is_active' => 'boolean',
+            'frequency_days' => 'integer',
         ];
     }
 

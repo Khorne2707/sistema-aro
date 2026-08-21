@@ -25,7 +25,7 @@ class SendAutomatedMessage implements ShouldQueue
 
         $result = $whatsapp->sendText($this->contact, $content);
 
-        return AutomatedMessage::create([
+        $message = AutomatedMessage::create([
             'team_id' => $this->contact->team_id,
             'contact_id' => $this->contact->id,
             'message_template_id' => $this->template->id,
@@ -35,6 +35,17 @@ class SendAutomatedMessage implements ShouldQueue
             'error' => $result['error'],
             'sent_at' => $result['status'] === 'enviado' ? now() : null,
         ]);
+
+        $this->contact->activities()->create([
+            'team_id' => $this->contact->team_id,
+            'type' => 'whatsapp',
+            'notes' => $result['status'] === 'simulado'
+                ? "(Simulado — WhatsApp no está conectado todavía) {$content}"
+                : $content,
+            'completed_at' => now(),
+        ]);
+
+        return $message;
     }
 
     protected function render(string $content, Contact $contact): string

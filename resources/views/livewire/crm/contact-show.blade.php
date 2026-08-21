@@ -10,13 +10,19 @@
                 {{ $contact->phone ?? '—' }}
             </p>
         </div>
-        <div>
+        <div class="text-right">
             <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Estado de seguimiento</label>
             <select onchange="@this.call('updateFollowUpStatus', this.value)" class="text-sm border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
                 <option value="nuevo_prospecto" @selected($contact->follow_up_status === 'nuevo_prospecto')>Nuevo prospecto</option>
                 <option value="sin_contestar" @selected($contact->follow_up_status === 'sin_contestar')>Sin contestar</option>
                 <option value="en_proceso_venta" @selected($contact->follow_up_status === 'en_proceso_venta')>En proceso de venta</option>
             </select>
+            @if ($contact->automation_paused_at)
+                <p class="mt-2 text-xs text-amber-700">
+                    Automatización pausada
+                    <button wire:click="resumeAutomation" class="ml-1 text-accent hover:underline">Reanudar</button>
+                </p>
+            @endif
         </div>
     </div>
 
@@ -154,65 +160,5 @@
         </ul>
     </div>
 
-    {{-- Mensajes automáticos --}}
-    <div class="mt-6 bg-white border border-slate-200 rounded-lg p-6">
-        <div class="flex items-center justify-between mb-4">
-            <h4 class="font-semibold text-slate-900">Mensajes automáticos</h4>
-            <a href="{{ route('crm.message-templates.index') }}" class="text-sm font-medium text-accent hover:text-accent-hover">
-                Administrar plantillas
-            </a>
-        </div>
-
-        <ul class="space-y-3">
-            @forelse ($automatedMessages as $automatedMessage)
-                <li class="text-sm">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ match($automatedMessage->status) {
-                            'enviado' => 'bg-emerald-50 text-emerald-700',
-                            'fallido' => 'bg-rose-50 text-rose-700',
-                            default => 'bg-amber-50 text-amber-700',
-                        } }}">
-                            {{ $automatedMessage->status === 'simulado' ? 'Simulado' : ucfirst($automatedMessage->status) }}
-                        </span>
-                        <span class="text-slate-400 whitespace-nowrap">{{ $automatedMessage->created_at->format('d/m/Y H:i') }}</span>
-                    </div>
-                    <p class="text-slate-700 mt-1">{{ $automatedMessage->rendered_content }}</p>
-                    @if ($automatedMessage->error)
-                        <p class="text-rose-600 text-xs mt-1">{{ $automatedMessage->error }}</p>
-                    @endif
-                </li>
-            @empty
-                <li class="text-sm text-slate-500">Sin mensajes automáticos todavía.</li>
-            @endforelse
-        </ul>
-    </div>
-
-    {{-- Empleado Digital --}}
-    <div class="mt-6 bg-white border border-slate-200 rounded-lg p-6">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h4 class="font-semibold text-slate-900">Asistente de Seguimiento</h4>
-                <p class="text-sm text-slate-500">Genera un mensaje de seguimiento sugerido para este contacto con IA.</p>
-            </div>
-            <button
-                wire:click="suggestFollowup"
-                wire:loading.attr="disabled"
-                class="inline-flex items-center px-4 py-2 bg-accent border border-transparent rounded-md font-medium text-sm text-white hover:bg-accent-hover disabled:opacity-50 whitespace-nowrap"
-            >
-                <span wire:loading.remove wire:target="suggestFollowup">Sugerir mensaje</span>
-                <span wire:loading wire:target="suggestFollowup">Generando…</span>
-            </button>
-        </div>
-
-        @if ($suggestionError)
-            <p class="text-sm text-rose-600">{{ $suggestionError }}</p>
-        @endif
-
-        @if ($suggestedMessage)
-            <div class="bg-slate-50 border border-slate-200 rounded-md p-4 text-sm text-slate-800 whitespace-pre-line">
-                {{ $suggestedMessage }}
-            </div>
-        @endif
-    </div>
   </div>
 </div>

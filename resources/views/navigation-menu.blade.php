@@ -35,6 +35,10 @@
 
                     <x-nav-link href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
                         {{ __('Mensajes') }}
+                        @php $needsReplyCount = Auth::user()->currentTeam->inboxConversations()->where('needs_reply', true)->count(); @endphp
+                        @if ($needsReplyCount > 0)
+                            <span class="ms-1.5 inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $needsReplyCount }}</span>
+                        @endif
                     </x-nav-link>
 
                     <x-nav-link href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">
@@ -191,6 +195,9 @@
 
             <x-responsive-nav-link href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
                 {{ __('Mensajes') }}
+                @if ($needsReplyCount > 0)
+                    <span class="ms-1.5 inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $needsReplyCount }}</span>
+                @endif
             </x-responsive-nav-link>
 
             <x-responsive-nav-link href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">

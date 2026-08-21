@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\Contact;
 use App\Models\PipelineStage;
 use App\Models\Proposal;
+use App\Services\MessageAutomationService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -19,10 +20,7 @@ class ContactShow extends Component
     public bool $showActivityForm = false;
     public bool $showDealForm = false;
     public bool $showProposalForm = false;
-    public bool $suggesting = false;
     public bool $draftingProposal = false;
-    public ?string $suggestedMessage = null;
-    public ?string $suggestionError = null;
     public ?string $proposalError = null;
 
     #[Validate('required_if:showProposalForm,true|string|max:255')]
@@ -51,13 +49,19 @@ class ContactShow extends Component
         $this->contact = $contact;
     }
 
-    public function updateFollowUpStatus(string $status): void
+    public function updateFollowUpStatus(string $status, MessageAutomationService $automation): void
     {
         if (! in_array($status, ['nuevo_prospecto', 'sin_contestar', 'en_proceso_venta'], true)) {
             return;
         }
 
         $this->contact->update(['follow_up_status' => $status]);
+        $automation->maybeSendForStatusChange($this->contact);
+    }
+
+    public function resumeAutomation(): void
+    {
+        $this->contact->update(['automation_paused_at' => null]);
     }
 
     public function createDeal(): void
@@ -106,43 +110,6 @@ class ContactShow extends Component
     public function completeActivity(Activity $activity): void
     {
         $activity->update(['completed_at' => now()]);
-    }
-
-    public function suggestFollowup(): void
-    {
-        $this->suggesting = true;
-        $this->suggestedMessage = null;
-        $this->suggestionError = null;
-
-        $employee = $this->contact->team->digitalEmployees()
-            ->where('task_type', 'draft_followup_message')
-            ->where('is_active', true)
-            ->first();
-
-        if (! $employee) {
-            $this->suggestionError = 'No hay un Empleado Digital configurado para esta tarea.';
-            $this->suggesting = false;
-
-            return;
-        }
-
-        $task = $employee->tasks()->create([
-            'team_id' => $this->contact->team_id,
-            'triggered_by_user_id' => auth()->id(),
-            'input_data' => ['contact_id' => $this->contact->id],
-        ]);
-
-        ExecuteDigitalEmployeeTask::dispatchSync($task);
-
-        $task->refresh();
-
-        if ($task->status === 'completed') {
-            $this->suggestedMessage = $task->execution->response_received;
-        } else {
-            $this->suggestionError = $task->execution->error_message ?? 'No se pudo generar la sugerencia.';
-        }
-
-        $this->suggesting = false;
     }
 
     public function createProposal(): void
@@ -213,7 +180,6 @@ class ContactShow extends Component
             'activities' => $this->contact->activities()->latest('due_at')->get(),
             'deals' => $this->contact->deals()->with('stage')->latest()->get(),
             'proposals' => $this->contact->proposals()->latest()->get(),
-            'automatedMessages' => $this->contact->automatedMessages()->latest()->get(),
         ]);
     }
 }

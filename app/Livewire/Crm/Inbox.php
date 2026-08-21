@@ -26,6 +26,8 @@ class Inbox extends Component
     {
         $team = auth()->user()->currentTeam;
 
+        $team->inboxConversations()->where('needs_reply', true)->update(['needs_reply' => false]);
+
         $url = $chatwoot->generateSsoLink($team->chatwoot_agent_user_id);
 
         $this->redirect($url, navigate: false);

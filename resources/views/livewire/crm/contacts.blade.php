@@ -72,17 +72,15 @@
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $contact->email ?? $contact->phone ?? '—' }}</td>
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $contact->source ?? '—' }}</td>
                         <td class="px-6 py-4 text-sm">
-                            <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ match($contact->follow_up_status) {
+                            <select onchange="@this.call('updateFollowUpStatus', {{ $contact->id }}, this.value)" class="rounded-full border-0 py-0.5 pl-2 pr-6 font-mono text-[10px] font-medium uppercase tracking-wider focus:ring-2 focus:ring-accent {{ match($contact->follow_up_status) {
                                 'sin_contestar' => 'bg-amber-50 text-amber-700',
                                 'en_proceso_venta' => 'bg-emerald-50 text-emerald-700',
                                 default => 'bg-sky-50 text-sky-700',
                             } }}">
-                                {{ match($contact->follow_up_status) {
-                                    'sin_contestar' => 'Sin contestar',
-                                    'en_proceso_venta' => 'En proceso de venta',
-                                    default => 'Nuevo prospecto',
-                                } }}
-                            </span>
+                                <option value="nuevo_prospecto" @selected($contact->follow_up_status === 'nuevo_prospecto')>Nuevo prospecto</option>
+                                <option value="sin_contestar" @selected($contact->follow_up_status === 'sin_contestar')>Sin contestar</option>
+                                <option value="en_proceso_venta" @selected($contact->follow_up_status === 'en_proceso_venta')>En proceso de venta</option>
+                            </select>
                         </td>
                         <td class="px-6 py-4 text-right text-sm">
                             <button wire:click="delete({{ $contact->id }})" wire:confirm="¿Eliminar este contacto?" class="text-rose-600 hover:text-rose-800">

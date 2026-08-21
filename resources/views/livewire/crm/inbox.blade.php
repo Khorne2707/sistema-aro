@@ -34,6 +34,7 @@
                         <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Canal</th>
                         <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Último mensaje</th>
                         <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Estado</th>
+                        <th class="px-6 py-3"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -43,10 +44,17 @@
                             <td class="px-6 py-4 text-sm text-slate-500 capitalize">{{ $conversation->channel ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-slate-500">{{ $conversation->last_message_preview ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-slate-500 capitalize">{{ $conversation->status }}</td>
+                            <td class="px-6 py-4 text-right text-sm">
+                                @if ($conversation->needs_reply)
+                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-700">
+                                        Necesita respuesta
+                                    </span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500">
+                            <td colspan="5" class="px-6 py-8 text-center text-sm text-slate-500">
                                 Sin conversaciones todavía. Conecta un canal desde la bandeja para empezar a recibir mensajes.
                             </td>
                         </tr>

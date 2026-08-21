@@ -17,6 +17,7 @@ class InboxConversation extends Model
         'channel',
         'contact_name',
         'status',
+        'needs_reply',
         'last_message_preview',
         'last_message_at',
     ];
@@ -25,6 +26,7 @@ class InboxConversation extends Model
     {
         return [
             'last_message_at' => 'datetime',
+            'needs_reply' => 'boolean',
         ];
     }
 

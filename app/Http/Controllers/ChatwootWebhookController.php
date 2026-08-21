@@ -30,21 +30,30 @@ class ChatwootWebhookController extends Controller
 
         $sender = $conversation['meta']['sender'] ?? [];
         $contact = $this->matchContact($team, $sender);
+        $isIncomingMessage = $event === 'message_created' && $request->input('message_type') === 'incoming';
+        $isOutgoingAgentMessage = $event === 'message_created'
+            && $request->input('message_type') === 'outgoing'
+            && ! $request->boolean('private');
 
         InboxConversation::updateOrCreate(
             [
                 'team_id' => $team->id,
                 'chatwoot_conversation_id' => $chatwootConversationId,
             ],
-            [
+            array_filter([
                 'contact_id' => $contact?->id,
                 'channel' => $conversation['meta']['channel'] ?? $conversation['channel'] ?? null,
                 'contact_name' => $sender['name'] ?? null,
                 'status' => $conversation['status'] ?? 'open',
+                'needs_reply' => $isIncomingMessage ? true : ($isOutgoingAgentMessage ? false : null),
                 'last_message_preview' => $request->input('content'),
                 'last_message_at' => now(),
-            ]
+            ], fn ($value) => $value !== null)
         );
+
+        if ($isOutgoingAgentMessage && $contact && ! $contact->automation_paused_at) {
+            $contact->update(['automation_paused_at' => now()]);
+        }
 
         return response()->noContent();
     }

@@ -29,11 +29,33 @@
                 </div>
                 <div>
                     <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Se envía cuando</label>
-                    <select wire:model="trigger" class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
+                    <select wire:model.live="trigger" class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
                         <option value="contact_created">Se crea un contacto nuevo</option>
+                        <option value="follow_up_status">El contacto entra a un estado de seguimiento</option>
                     </select>
                 </div>
             </div>
+
+            @if ($trigger === 'follow_up_status')
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-md p-4">
+                    <div>
+                        <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Estado</label>
+                        <select wire:model="target_status" class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
+                            <option value="nuevo_prospecto">Nuevo prospecto</option>
+                            <option value="sin_contestar">Sin contestar</option>
+                            <option value="en_proceso_venta">En proceso de venta</option>
+                        </select>
+                        @error('target_status') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Repetir cada (días)</label>
+                        <input type="number" min="1" max="90" wire:model="frequency_days" placeholder="Déjalo vacío para enviarlo una sola vez" class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
+                        <p class="mt-1 text-xs text-slate-400">Si lo dejas vacío, se envía una sola vez al entrar al estado. Si pones un número, se reenvía cada esos días mientras el contacto siga en ese estado.</p>
+                        @error('frequency_days') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+            @endif
+
             <div>
                 <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Canal</label>
                 <div class="flex gap-2">
@@ -46,6 +68,26 @@
                     </span>
                 </div>
             </div>
+
+            <div class="border border-slate-200 rounded-md p-4">
+                <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Generar con IA (opcional)</label>
+                <div class="flex gap-2">
+                    <input type="text" wire:model="brief" placeholder="Ej. mensaje de bienvenida para un prospecto de bienes raíces" class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
+                    <button
+                        type="button"
+                        wire:click="draftWithAi"
+                        wire:loading.attr="disabled"
+                        class="inline-flex items-center px-4 py-2 bg-white border border-slate-300 rounded-md font-medium text-sm text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap"
+                    >
+                        <span wire:loading.remove wire:target="draftWithAi">Generar</span>
+                        <span wire:loading wire:target="draftWithAi">Generando…</span>
+                    </button>
+                </div>
+                @if ($draftError)
+                    <p class="mt-2 text-sm text-rose-600">{{ $draftError }}</p>
+                @endif
+            </div>
+
             <div>
                 <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Mensaje</label>
                 <textarea wire:model="content" rows="4" placeholder="Hola @{{nombre}}, gracias por tu interés..." class="block w-full border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent"></textarea>
@@ -76,7 +118,20 @@
                 @forelse ($templates as $template)
                     <tr>
                         <td class="px-6 py-4 text-sm text-slate-900">{{ $template->name }}</td>
-                        <td class="px-6 py-4 text-sm text-slate-500">Contacto nuevo</td>
+                        <td class="px-6 py-4 text-sm text-slate-500">
+                            @if ($template->trigger === 'contact_created')
+                                Contacto nuevo
+                            @else
+                                {{ match($template->target_status) {
+                                    'sin_contestar' => 'Sin contestar',
+                                    'en_proceso_venta' => 'En proceso de venta',
+                                    default => 'Nuevo prospecto',
+                                } }}
+                                @if ($template->frequency_days)
+                                    · cada {{ $template->frequency_days }} {{ $template->frequency_days === 1 ? 'día' : 'días' }}
+                                @endif
+                            @endif
+                        </td>
                         <td class="px-6 py-4 text-sm">
                             <button wire:click="toggleActive({{ $template->id }})" class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ $template->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
                                 {{ $template->is_active ? 'Activa' : 'Pausada' }}
