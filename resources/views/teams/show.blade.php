@@ -11,6 +11,10 @@
 
             @livewire('teams.update-team-name-form', ['team' => $team])
 
+            @if (Gate::check('addTeamMember', $team))
+                @livewire('teams.create-user-form', ['team' => $team])
+            @endif
+
             @livewire('teams.team-member-manager', ['team' => $team])
 
             @if (Gate::check('delete', $team) && ! $team->personal_team)
