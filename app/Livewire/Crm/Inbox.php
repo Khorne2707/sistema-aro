@@ -33,10 +33,20 @@ class Inbox extends Component
         $this->redirect($url, navigate: false);
     }
 
+    public function toggleChatbot(): void
+    {
+        $employee = auth()->user()->currentTeam->digitalEmployees()
+            ->where('task_type', 'auto_reply_chat')
+            ->first();
+
+        $employee?->update(['is_active' => ! $employee->is_active]);
+    }
+
     public function render()
     {
         return view('livewire.crm.inbox', [
             'team' => auth()->user()->currentTeam,
+            'chatbot' => auth()->user()->currentTeam->digitalEmployees()->where('task_type', 'auto_reply_chat')->first(),
             'conversations' => auth()->user()->currentTeam->inboxConversations()->latest('last_message_at')->limit(20)->get(),
         ]);
     }

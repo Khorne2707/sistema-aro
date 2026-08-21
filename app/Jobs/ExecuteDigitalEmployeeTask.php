@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\DigitalEmployees\Tasks\AutoReplyChatTask;
 use App\DigitalEmployees\Tasks\DraftCampaignCopyTask;
 use App\DigitalEmployees\Tasks\DraftMessageTemplateTask;
 use App\DigitalEmployees\Tasks\DraftProposalTask;
@@ -18,6 +19,7 @@ class ExecuteDigitalEmployeeTask implements ShouldQueue
         'draft_message_template' => DraftMessageTemplateTask::class,
         'draft_proposal' => DraftProposalTask::class,
         'draft_campaign_copy' => DraftCampaignCopyTask::class,
+        'auto_reply_chat' => AutoReplyChatTask::class,
     ];
 
     public function __construct(protected DigitalEmployeeTask $task)

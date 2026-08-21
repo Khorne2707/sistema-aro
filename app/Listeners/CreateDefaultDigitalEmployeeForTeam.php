@@ -27,6 +27,13 @@ class CreateDefaultDigitalEmployeeForTeam
                 'system_prompt' => 'Eres un experto en marketing digital y redacción publicitaria para negocios en México. Escribes en español, con copys de anuncio breves, persuasivos y orientados a conversión.',
                 'task_type' => 'draft_campaign_copy',
             ],
+            [
+                'name' => 'Chatbot Automático',
+                'role_description' => 'Responde automáticamente los mensajes de WhatsApp cuando puede, y avisa a un humano cuando no.',
+                'system_prompt' => 'Eres el chatbot de atención al cliente de un negocio en México. Respondes en español, imitando el tono y estilo real con el que la empresa le contesta a sus clientes (se te dan ejemplos reales). Eres breve, claro y natural, como si fueras parte del equipo.',
+                'task_type' => 'auto_reply_chat',
+                'is_active' => false,
+            ],
         ]);
     }
 }

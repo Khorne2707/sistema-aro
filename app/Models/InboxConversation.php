@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\BelongsToTeam;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InboxConversation extends Model
 {
@@ -33,5 +34,10 @@ class InboxConversation extends Model
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(InboxMessage::class);
     }
 }
