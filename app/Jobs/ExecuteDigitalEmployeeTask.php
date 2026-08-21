@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\DigitalEmployees\Tasks\DraftCampaignCopyTask;
 use App\DigitalEmployees\Tasks\DraftMessageTemplateTask;
 use App\DigitalEmployees\Tasks\DraftProposalTask;
 use App\Models\DigitalEmployeeTask;
@@ -16,6 +17,7 @@ class ExecuteDigitalEmployeeTask implements ShouldQueue
     protected const HANDLERS = [
         'draft_message_template' => DraftMessageTemplateTask::class,
         'draft_proposal' => DraftProposalTask::class,
+        'draft_campaign_copy' => DraftCampaignCopyTask::class,
     ];
 
     public function __construct(protected DigitalEmployeeTask $task)

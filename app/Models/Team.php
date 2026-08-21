@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\TeamFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Cashier\Billable;
 use Laravel\Jetstream\Events\TeamCreated;
 use Laravel\Jetstream\Events\TeamDeleted;
@@ -24,6 +27,7 @@ class Team extends JetstreamTeam
     protected $fillable = [
         'name',
         'personal_team',
+        'logo_path',
     ];
 
     /**
@@ -97,5 +101,39 @@ class Team extends JetstreamTeam
     public function automatedMessages(): HasMany
     {
         return $this->hasMany(AutomatedMessage::class);
+    }
+
+    public function campaigns(): HasMany
+    {
+        return $this->hasMany(Campaign::class);
+    }
+
+    public function updateLogo(UploadedFile $logo): void
+    {
+        tap($this->logo_path, function ($previous) use ($logo) {
+            $this->forceFill([
+                'logo_path' => $logo->storePublicly('team-logos', ['disk' => 'public']),
+            ])->save();
+
+            if ($previous) {
+                Storage::disk('public')->delete($previous);
+            }
+        });
+    }
+
+    public function deleteLogo(): void
+    {
+        if (! $this->logo_path) {
+            return;
+        }
+
+        Storage::disk('public')->delete($this->logo_path);
+
+        $this->forceFill(['logo_path' => null])->save();
+    }
+
+    protected function logoUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null);
     }
 }

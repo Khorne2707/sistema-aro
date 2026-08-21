@@ -5,6 +5,7 @@ use App\Http\Controllers\ProposalPdfController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\CheckRecurringMessages;
+use App\Livewire\Crm\Campaigns;
 use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
 use App\Livewire\Crm\Contacts;
@@ -48,6 +49,8 @@ Route::middleware([
             Route::get('/propuestas', Proposals::class)->name('proposals.index');
             Route::get('/propuestas/{proposal}', ProposalShow::class)->name('proposals.show');
             Route::get('/propuestas/{proposal}/pdf', [ProposalPdfController::class, 'show'])->name('proposals.pdf');
+
+            Route::get('/campanas', Campaigns::class)->name('campaigns.index');
 
             Route::get('/mensajes', Inbox::class)->name('inbox.index');
             Route::get('/mensajes-automaticos', MessageTemplates::class)->name('message-templates.index');

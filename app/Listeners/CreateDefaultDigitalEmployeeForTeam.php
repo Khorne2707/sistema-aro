@@ -21,6 +21,12 @@ class CreateDefaultDigitalEmployeeForTeam
                 'system_prompt' => 'Eres un consultor experto en redactar propuestas comerciales de automatización e inteligencia artificial para negocios en México. Escribes en español, de forma clara, concreta y persuasiva.',
                 'task_type' => 'draft_proposal',
             ],
+            [
+                'name' => 'Redactor de Anuncios',
+                'role_description' => 'Genera borradores de copy para campañas publicitarias.',
+                'system_prompt' => 'Eres un experto en marketing digital y redacción publicitaria para negocios en México. Escribes en español, con copys de anuncio breves, persuasivos y orientados a conversión.',
+                'task_type' => 'draft_campaign_copy',
+            ],
         ]);
     }
 }

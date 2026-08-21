@@ -1,8 +1,8 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-slate-200">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
+        <div class="flex h-16 min-w-0">
+            <div class="flex flex-1 min-w-0 items-center">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center gap-2">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
@@ -11,43 +11,60 @@
                     </a>
                 </div>
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+                <!-- Navigation Links (carrusel horizontal) -->
+                <div
+                    class="hidden sm:flex sm:items-center sm:ms-6 flex-1 min-w-0"
+                    x-data="{ scrollNav(dir) { this.$refs.navScroll.scrollBy({ left: dir * 180, behavior: 'smooth' }) } }"
+                >
+                    <button type="button" x-on:click="scrollNav(-1)" class="shrink-0 p-1 text-slate-400 hover:text-slate-700">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
 
-                    <x-nav-link href="{{ route('crm.companies.index') }}" :active="request()->routeIs('crm.companies.*')">
-                        {{ __('Empresas') }}
-                    </x-nav-link>
+                    <div x-ref="navScroll" class="flex items-center space-x-6 min-w-0 overflow-x-auto scroll-smooth px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <x-nav-link class="shrink-0" href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
+                            {{ __('Dashboard') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.contacts.index') }}" :active="request()->routeIs('crm.contacts.*')">
-                        {{ __('Contactos') }}
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.companies.index') }}" :active="request()->routeIs('crm.companies.*')">
+                            {{ __('Empresas') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.deals.index') }}" :active="request()->routeIs('crm.deals.*')">
-                        {{ __('Negocios') }}
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.contacts.index') }}" :active="request()->routeIs('crm.contacts.*')">
+                            {{ __('Contactos') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.proposals.index') }}" :active="request()->routeIs('crm.proposals.*')">
-                        {{ __('Propuestas') }}
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.deals.index') }}" :active="request()->routeIs('crm.deals.*')">
+                            {{ __('Negocios') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
-                        {{ __('Mensajes') }}
-                        @php $needsReplyCount = Auth::user()->currentTeam->inboxConversations()->where('needs_reply', true)->count(); @endphp
-                        @if ($needsReplyCount > 0)
-                            <span class="ms-1.5 inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $needsReplyCount }}</span>
-                        @endif
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.proposals.index') }}" :active="request()->routeIs('crm.proposals.*')">
+                            {{ __('Propuestas') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">
-                        {{ __('Mensajes Automáticos') }}
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.campaigns.index') }}" :active="request()->routeIs('crm.campaigns.*')">
+                            {{ __('Campañas') }}
+                        </x-nav-link>
 
-                    <x-nav-link href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
-                        {{ __('Reportes') }}
-                    </x-nav-link>
+                        <x-nav-link class="shrink-0" href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
+                            {{ __('Mensajes') }}
+                            @php $needsReplyCount = Auth::user()->currentTeam->inboxConversations()->where('needs_reply', true)->count(); @endphp
+                            @if ($needsReplyCount > 0)
+                                <span class="ms-1.5 inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $needsReplyCount }}</span>
+                            @endif
+                        </x-nav-link>
+
+                        <x-nav-link class="shrink-0" href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">
+                            {{ __('Mensajes Automáticos') }}
+                        </x-nav-link>
+
+                        <x-nav-link class="shrink-0" href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
+                            {{ __('Reportes') }}
+                        </x-nav-link>
+                    </div>
+
+                    <button type="button" x-on:click="scrollNav(1)" class="shrink-0 p-1 text-slate-400 hover:text-slate-700">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -58,7 +75,14 @@
                         <x-dropdown align="right" width="60">
                             <x-slot name="trigger">
                                 <span class="inline-flex rounded-md">
-                                    <button type="button" class="inline-flex items-center px-3 py-2 border border-slate-200 text-sm font-medium rounded-md text-slate-700 bg-white hover:border-slate-300 focus:outline-none focus:bg-slate-50 active:bg-slate-50 transition ease-in-out duration-150">
+                                    <button type="button" class="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-sm font-medium rounded-md text-slate-700 bg-white hover:border-slate-300 focus:outline-none focus:bg-slate-50 active:bg-slate-50 transition ease-in-out duration-150">
+                                        @if (Auth::user()->currentTeam->logo_url)
+                                            <img src="{{ Auth::user()->currentTeam->logo_url }}" alt="{{ Auth::user()->currentTeam->name }}" class="size-5 rounded object-cover">
+                                        @else
+                                            <span class="flex size-5 items-center justify-center rounded bg-accent font-mono text-[9px] font-semibold text-white">
+                                                {{ Str::of(Auth::user()->currentTeam->name)->explode(' ')->map(fn ($p) => Str::substr($p, 0, 1))->take(2)->implode('') }}
+                                            </span>
+                                        @endif
                                         {{ Auth::user()->currentTeam->name }}
 
                                         <svg class="ms-2 -me-0.5 size-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -191,6 +215,10 @@
 
             <x-responsive-nav-link href="{{ route('crm.proposals.index') }}" :active="request()->routeIs('crm.proposals.*')">
                 {{ __('Propuestas') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="{{ route('crm.campaigns.index') }}" :active="request()->routeIs('crm.campaigns.*')">
+                {{ __('Campañas') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
