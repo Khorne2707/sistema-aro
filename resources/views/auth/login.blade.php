@@ -42,5 +42,17 @@
                 {{ __('Iniciar sesión') }}
             </x-button>
         </form>
+
+        <p class="mt-6 text-center text-sm text-slate-500">
+            {{ __('¿Tu empresa todavía no tiene cuenta?') }}
+            <a
+                href="https://wa.me/527712996058?text={{ rawurlencode('Hola, quiero crear una cuenta nueva de Sistema ARO para mi empresa.') }}"
+                target="_blank"
+                rel="noopener"
+                class="font-medium text-accent hover:text-accent-hover"
+            >
+                {{ __('Contáctanos') }}
+            </a>
+        </p>
     </x-authentication-card>
 </x-guest-layout>
