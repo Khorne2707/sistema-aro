@@ -88,4 +88,14 @@ class Team extends JetstreamTeam
     {
         return $this->hasMany(Proposal::class);
     }
+
+    public function messageTemplates(): HasMany
+    {
+        return $this->hasMany(MessageTemplate::class);
+    }
+
+    public function automatedMessages(): HasMany
+    {
+        return $this->hasMany(AutomatedMessage::class);
+    }
 }

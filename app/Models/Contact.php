@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\ContactCreated;
 use App\Traits\BelongsToTeam;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,11 @@ class Contact extends Model
         'email',
         'phone',
         'source',
+        'follow_up_status',
+    ];
+
+    protected $dispatchesEvents = [
+        'created' => ContactCreated::class,
     ];
 
     public function company(): BelongsTo
@@ -45,5 +51,10 @@ class Contact extends Model
     public function proposals(): HasMany
     {
         return $this->hasMany(Proposal::class);
+    }
+
+    public function automatedMessages(): HasMany
+    {
+        return $this->hasMany(AutomatedMessage::class);
     }
 }

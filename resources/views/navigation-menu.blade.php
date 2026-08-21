@@ -37,6 +37,10 @@
                         {{ __('Mensajes') }}
                     </x-nav-link>
 
+                    <x-nav-link href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">
+                        {{ __('Mensajes Automáticos') }}
+                    </x-nav-link>
+
                     <x-nav-link href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
                         {{ __('Reportes') }}
                     </x-nav-link>
@@ -187,6 +191,10 @@
 
             <x-responsive-nav-link href="{{ route('crm.inbox.index') }}" :active="request()->routeIs('crm.inbox.*')">
                 {{ __('Mensajes') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="{{ route('crm.message-templates.index') }}" :active="request()->routeIs('crm.message-templates.*')">
+                {{ __('Mensajes Automáticos') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">

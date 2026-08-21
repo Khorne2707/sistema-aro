@@ -58,6 +58,7 @@
                     <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Empresa</th>
                     <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Contacto</th>
                     <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Origen</th>
+                    <th class="px-6 py-3 text-left font-mono text-xs font-medium uppercase tracking-wider text-slate-500">Estado</th>
                     <th class="px-6 py-3"></th>
                 </tr>
             </thead>
@@ -70,6 +71,19 @@
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $contact->company?->name ?? '—' }}</td>
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $contact->email ?? $contact->phone ?? '—' }}</td>
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $contact->source ?? '—' }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ match($contact->follow_up_status) {
+                                'sin_contestar' => 'bg-amber-50 text-amber-700',
+                                'en_proceso_venta' => 'bg-emerald-50 text-emerald-700',
+                                default => 'bg-sky-50 text-sky-700',
+                            } }}">
+                                {{ match($contact->follow_up_status) {
+                                    'sin_contestar' => 'Sin contestar',
+                                    'en_proceso_venta' => 'En proceso de venta',
+                                    default => 'Nuevo prospecto',
+                                } }}
+                            </span>
+                        </td>
                         <td class="px-6 py-4 text-right text-sm">
                             <button wire:click="delete({{ $contact->id }})" wire:confirm="¿Eliminar este contacto?" class="text-rose-600 hover:text-rose-800">
                                 Eliminar
@@ -78,7 +92,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-sm text-slate-500">
+                        <td colspan="6" class="px-6 py-8 text-center text-sm text-slate-500">
                             Aún no has agregado ningún contacto.
                         </td>
                     </tr>

@@ -1,13 +1,23 @@
 <div class="py-12">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-    <div class="mb-6">
-        <a href="{{ route('crm.contacts.index') }}" class="text-sm text-accent hover:underline">&larr; Volver a contactos</a>
-        <h3 class="text-2xl font-semibold text-slate-900 mt-2">{{ $contact->name }}</h3>
-        <p class="text-sm text-slate-500">
-            {{ $contact->company?->name ?? 'Sin empresa' }} ·
-            {{ $contact->email ?? '—' }} ·
-            {{ $contact->phone ?? '—' }}
-        </p>
+    <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
+        <div>
+            <a href="{{ route('crm.contacts.index') }}" class="text-sm text-accent hover:underline">&larr; Volver a contactos</a>
+            <h3 class="text-2xl font-semibold text-slate-900 mt-2">{{ $contact->name }}</h3>
+            <p class="text-sm text-slate-500">
+                {{ $contact->company?->name ?? 'Sin empresa' }} ·
+                {{ $contact->email ?? '—' }} ·
+                {{ $contact->phone ?? '—' }}
+            </p>
+        </div>
+        <div>
+            <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Estado de seguimiento</label>
+            <select onchange="@this.call('updateFollowUpStatus', this.value)" class="text-sm border-slate-300 rounded-md shadow-sm focus:border-accent focus:ring-accent">
+                <option value="nuevo_prospecto" @selected($contact->follow_up_status === 'nuevo_prospecto')>Nuevo prospecto</option>
+                <option value="sin_contestar" @selected($contact->follow_up_status === 'sin_contestar')>Sin contestar</option>
+                <option value="en_proceso_venta" @selected($contact->follow_up_status === 'en_proceso_venta')>En proceso de venta</option>
+            </select>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -140,6 +150,39 @@
                 </li>
             @empty
                 <li class="text-sm text-slate-500">Sin propuestas todavía.</li>
+            @endforelse
+        </ul>
+    </div>
+
+    {{-- Mensajes automáticos --}}
+    <div class="mt-6 bg-white border border-slate-200 rounded-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="font-semibold text-slate-900">Mensajes automáticos</h4>
+            <a href="{{ route('crm.message-templates.index') }}" class="text-sm font-medium text-accent hover:text-accent-hover">
+                Administrar plantillas
+            </a>
+        </div>
+
+        <ul class="space-y-3">
+            @forelse ($automatedMessages as $automatedMessage)
+                <li class="text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ match($automatedMessage->status) {
+                            'enviado' => 'bg-emerald-50 text-emerald-700',
+                            'fallido' => 'bg-rose-50 text-rose-700',
+                            default => 'bg-amber-50 text-amber-700',
+                        } }}">
+                            {{ $automatedMessage->status === 'simulado' ? 'Simulado' : ucfirst($automatedMessage->status) }}
+                        </span>
+                        <span class="text-slate-400 whitespace-nowrap">{{ $automatedMessage->created_at->format('d/m/Y H:i') }}</span>
+                    </div>
+                    <p class="text-slate-700 mt-1">{{ $automatedMessage->rendered_content }}</p>
+                    @if ($automatedMessage->error)
+                        <p class="text-rose-600 text-xs mt-1">{{ $automatedMessage->error }}</p>
+                    @endif
+                </li>
+            @empty
+                <li class="text-sm text-slate-500">Sin mensajes automáticos todavía.</li>
             @endforelse
         </ul>
     </div>

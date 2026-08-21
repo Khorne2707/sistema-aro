@@ -9,6 +9,7 @@ use App\Livewire\Crm\ContactShow;
 use App\Livewire\Crm\Contacts;
 use App\Livewire\Crm\Deals;
 use App\Livewire\Crm\Inbox;
+use App\Livewire\Crm\MessageTemplates;
 use App\Livewire\Crm\ProposalShow;
 use App\Livewire\Crm\Proposals;
 use App\Livewire\Crm\Reports;
@@ -48,6 +49,7 @@ Route::middleware([
             Route::get('/propuestas/{proposal}/pdf', [ProposalPdfController::class, 'show'])->name('proposals.pdf');
 
             Route::get('/mensajes', Inbox::class)->name('inbox.index');
+            Route::get('/mensajes-automaticos', MessageTemplates::class)->name('message-templates.index');
 
             Route::get('/reportes', Reports::class)->name('reports.index');
             Route::get('/reportes/pdf', [ReportPdfController::class, 'show'])->name('reports.pdf');

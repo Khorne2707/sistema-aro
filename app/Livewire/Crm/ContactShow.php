@@ -51,6 +51,15 @@ class ContactShow extends Component
         $this->contact = $contact;
     }
 
+    public function updateFollowUpStatus(string $status): void
+    {
+        if (! in_array($status, ['nuevo_prospecto', 'sin_contestar', 'en_proceso_venta'], true)) {
+            return;
+        }
+
+        $this->contact->update(['follow_up_status' => $status]);
+    }
+
     public function createDeal(): void
     {
         $this->validate([
@@ -204,6 +213,7 @@ class ContactShow extends Component
             'activities' => $this->contact->activities()->latest('due_at')->get(),
             'deals' => $this->contact->deals()->with('stage')->latest()->get(),
             'proposals' => $this->contact->proposals()->latest()->get(),
+            'automatedMessages' => $this->contact->automatedMessages()->latest()->get(),
         ]);
     }
 }
