@@ -6,15 +6,21 @@ use App\DigitalEmployees\Tasks\AutoReplyChatTask;
 use App\Jobs\ExecuteDigitalEmployeeTask;
 use App\Models\Contact;
 use App\Models\InboxConversation;
-use App\Models\InboxMessage;
 use App\Models\Team;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ChatwootWebhookController extends Controller
 {
     public function handle(Request $request, Team $team): Response
     {
+        $expectedSecret = config('services.chatwoot.webhook_secret');
+
+        if (blank($expectedSecret) || ! hash_equals($expectedSecret, (string) $request->query('secret'))) {
+            abort(HttpResponse::HTTP_FORBIDDEN);
+        }
+
         $event = $request->input('event');
 
         if (! in_array($event, ['message_created', 'conversation_created', 'conversation_updated', 'conversation_status_changed'])) {
@@ -158,13 +164,16 @@ class ChatwootWebhookController extends Controller
             return null;
         }
 
-        return Contact::create([
+        // Sin eventos: este contacto ya inició la conversación por su cuenta, así que
+        // no debe disparar las plantillas de bienvenida de "contact_created" (esas son
+        // para leads que la empresa agrega manualmente, no para quien ya nos escribió).
+        return Contact::withoutEvents(fn () => Contact::create([
             'team_id' => $team->id,
             'name' => $name ?: 'Contacto sin nombre',
             'email' => $email,
             'phone' => $phone,
             'external_id' => $externalId,
             'source' => $channel ?: 'Mensaje entrante',
-        ]);
+        ]));
     }
 }

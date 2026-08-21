@@ -9,11 +9,12 @@ use App\DigitalEmployees\Tasks\DraftProposalTask;
 use App\Models\DigitalEmployeeTask;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 
 class ExecuteDigitalEmployeeTask implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SerializesModels;
 
     protected const HANDLERS = [
         'draft_message_template' => DraftMessageTemplateTask::class,

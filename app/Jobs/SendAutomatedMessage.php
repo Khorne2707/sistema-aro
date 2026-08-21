@@ -8,10 +8,11 @@ use App\Models\MessageTemplate;
 use App\Services\WhatsAppMessageService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\SerializesModels;
 
 class SendAutomatedMessage implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SerializesModels;
 
     public function __construct(
         public Contact $contact,
