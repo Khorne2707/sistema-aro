@@ -15,6 +15,14 @@
                     Para acceder al dashboard necesitas una suscripción activa. No se te cobrará hasta que termine tu período de prueba.
                 </p>
 
+                <div class="mt-6 rounded-md border border-slate-200 bg-slate-50 p-4 text-left">
+                    <p class="text-sm text-slate-600">
+                        <span class="font-medium text-slate-900">¿Eres empleado de una empresa que ya usa Sistema ARO?</span>
+                        No necesitas pagar tú mismo: pide a tu administrador que te cree una cuenta desde
+                        <span class="font-medium text-slate-900">Configuración de la Empresa &rarr; Crear Cuenta Nueva</span>.
+                    </p>
+                </div>
+
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <form method="POST" action="{{ route('subscription.store') }}" class="border border-slate-200 rounded-lg p-6">
                         @csrf
