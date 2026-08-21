@@ -21,6 +21,7 @@ class Contact extends Model
         'email',
         'phone',
         'source',
+        'external_id',
         'follow_up_status',
         'automation_paused_at',
     ];

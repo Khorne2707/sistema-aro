@@ -8,7 +8,6 @@ use App\Models\Contact;
 use App\Models\InboxConversation;
 use App\Models\InboxMessage;
 use App\Models\Team;
-use App\Services\WhatsAppMessageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -33,7 +32,8 @@ class ChatwootWebhookController extends Controller
         }
 
         $sender = $conversationData['meta']['sender'] ?? [];
-        $contact = $this->matchContact($team, $sender);
+        $channel = $conversationData['meta']['channel'] ?? $conversationData['channel'] ?? null;
+        $contact = $this->matchContact($team, $sender, $channel);
         $isIncomingMessage = $event === 'message_created' && $request->input('message_type') === 'incoming';
         $isOutgoingAgentMessage = $event === 'message_created'
             && $request->input('message_type') === 'outgoing'
@@ -46,7 +46,7 @@ class ChatwootWebhookController extends Controller
             ],
             array_filter([
                 'contact_id' => $contact?->id,
-                'channel' => $conversationData['meta']['channel'] ?? $conversationData['channel'] ?? null,
+                'channel' => $channel,
                 'contact_name' => $sender['name'] ?? null,
                 'status' => $conversationData['status'] ?? 'open',
                 'needs_reply' => $isIncomingMessage ? true : ($isOutgoingAgentMessage ? false : null),
@@ -101,11 +101,9 @@ class ChatwootWebhookController extends Controller
 
         $reply = trim($task->execution->response_received);
 
-        if ($reply === AutoReplyChatTask::ESCALATE_MARKER || $conversation->contact === null) {
+        if ($reply === AutoReplyChatTask::ESCALATE_MARKER) {
             return;
         }
-
-        $result = app(WhatsAppMessageService::class)->sendText($conversation->contact, $reply);
 
         $conversation->messages()->create([
             'team_id' => $team->id,
@@ -122,24 +120,51 @@ class ChatwootWebhookController extends Controller
         ]);
     }
 
-    protected function matchContact(Team $team, array $sender): ?Contact
+    protected function matchContact(Team $team, array $sender, ?string $channel): ?Contact
     {
         $email = $sender['email'] ?? null;
         $phone = $sender['phone_number'] ?? null;
+        $externalId = isset($sender['id']) ? (string) $sender['id'] : null;
+        $name = $sender['name'] ?? null;
 
-        if (! $email && ! $phone) {
+        if ($email || $phone) {
+            $contact = Contact::where('team_id', $team->id)
+                ->where(function ($query) use ($email, $phone) {
+                    if ($email) {
+                        $query->orWhere('email', $email);
+                    }
+                    if ($phone) {
+                        $query->orWhere('phone', $phone);
+                    }
+                })
+                ->first();
+
+            if ($contact) {
+                return $contact;
+            }
+        }
+
+        if ($externalId) {
+            $contact = Contact::where('team_id', $team->id)
+                ->where('external_id', $externalId)
+                ->first();
+
+            if ($contact) {
+                return $contact;
+            }
+        }
+
+        if (! $email && ! $phone && ! $name) {
             return null;
         }
 
-        return Contact::where('team_id', $team->id)
-            ->where(function ($query) use ($email, $phone) {
-                if ($email) {
-                    $query->orWhere('email', $email);
-                }
-                if ($phone) {
-                    $query->orWhere('phone', $phone);
-                }
-            })
-            ->first();
+        return Contact::create([
+            'team_id' => $team->id,
+            'name' => $name ?: 'Contacto sin nombre',
+            'email' => $email,
+            'phone' => $phone,
+            'external_id' => $externalId,
+            'source' => $channel ?: 'Mensaje entrante',
+        ]);
     }
 }
