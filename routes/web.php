@@ -5,6 +5,7 @@ use App\Http\Controllers\ProposalPdfController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\CheckRecurringMessages;
+use App\Livewire\Admin\CreateCompany;
 use App\Livewire\Crm\Campaigns;
 use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
@@ -32,6 +33,10 @@ Route::middleware([
 ])->group(function () {
     Route::get('/suscripcion', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::post('/suscripcion', [SubscriptionController::class, 'store'])->name('subscription.store');
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/admin/empresas/crear', CreateCompany::class)->name('admin.companies.create');
+    });
 
     Route::middleware(['subscribed', CheckRecurringMessages::class])->group(function () {
         Route::get('/dashboard', function () {

@@ -166,6 +166,12 @@
                                 </x-dropdown-link>
                             @endif
 
+                            @if (Auth::user()->is_admin)
+                                <x-dropdown-link href="{{ route('admin.companies.create') }}">
+                                    {{ __('Crear Empresa Nueva (Admin)') }}
+                                </x-dropdown-link>
+                            @endif
+
                             <div class="border-t border-slate-200"></div>
 
                             <!-- Authentication -->
@@ -261,6 +267,12 @@
                 @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
                     <x-responsive-nav-link href="{{ route('api-tokens.index') }}" :active="request()->routeIs('api-tokens.index')">
                         {{ __('Tokens de API') }}
+                    </x-responsive-nav-link>
+                @endif
+
+                @if (Auth::user()->is_admin)
+                    <x-responsive-nav-link href="{{ route('admin.companies.create') }}" :active="request()->routeIs('admin.companies.create')">
+                        {{ __('Crear Empresa Nueva (Admin)') }}
                     </x-responsive-nav-link>
                 @endif
 
