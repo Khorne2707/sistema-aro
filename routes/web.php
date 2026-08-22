@@ -24,7 +24,10 @@ Route::get('/', function () {
 });
 
 Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])->name('cashier.webhook');
-Route::post('/webhooks/chatwoot/{team}', [ChatwootWebhookController::class, 'handle'])->name('chatwoot.webhook');
+
+Route::post('/webhooks/chatwoot/{team}', [ChatwootWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1')
+    ->name('chatwoot.webhook');
 
 Route::middleware([
     'auth:sanctum',

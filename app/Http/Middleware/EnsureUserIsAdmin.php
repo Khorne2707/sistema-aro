@@ -15,7 +15,15 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->is_admin, 403);
+        $user = $request->user();
+
+        abort_unless($user?->is_admin, 403);
+
+        if (! $user->two_factor_confirmed_at) {
+            return redirect()->route('profile.show')->banner(
+                __('Por seguridad, activa la verificación en dos pasos antes de usar herramientas de administrador.')
+            );
+        }
 
         return $next($request);
     }

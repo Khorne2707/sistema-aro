@@ -22,6 +22,15 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
 
+        // No restringimos script-src/style-src: varias vistas usan atributos inline
+        // (onchange="@this.call(...)") que una CSP estricta bloquearía sin previo aviso.
+        $response->headers->set('Content-Security-Policy', implode('; ', [
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            'upgrade-insecure-requests',
+        ]));
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
