@@ -29,6 +29,12 @@
                 <x-section-border />
             @endif
 
+            @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::passkeys()))
+                @include('profile.manage-passkeys')
+
+                <x-section-border />
+            @endif
+
             <div class="mt-10 sm:mt-0">
                 @livewire('profile.logout-other-browser-sessions-form')
             </div>
