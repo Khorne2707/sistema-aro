@@ -95,6 +95,33 @@ producto/negocio; este archivo es la referencia técnica rápida.
 - `is_admin` en `User` nunca está en `$fillable` — no hay forma de auto-otorgárselo desde
   un formulario.
 
+## Correo real (Resend) — conectado el 24 de agosto de 2026
+
+`MAIL_MAILER=resend` (antes `log` — nada salía de verdad). Llave en `RESEND_API_KEY`
+(local `.env` y `railway variables --service sistema-aro-web`), leída por
+`config('services.resend.key')`, ya wireado por el framework — no hace falta tocar
+`config/mail.php`/`config/services.php`.
+
+- **`MAIL_FROM_ADDRESS=onboarding@resend.dev`** es el remitente de pruebas de Resend, y
+  **solo puede mandar correos a la cuenta con la que Jonathan se registró en Resend**
+  (`jmarteaga2707@gmail.com`) — a cualquier otro destinatario, Resend lo rechaza con un
+  error claro ("You can only send testing emails to your own email address..."). Esto es
+  intencional de Resend, no un bug. Para mandarle correos a clientes reales, Jonathan
+  tiene que verificar un dominio propio en Resend (Domains → Add Domain + registros DNS)
+  y entonces cambiar `MAIL_FROM_ADDRESS` a una dirección de ese dominio — nada más cambia.
+- `App\Mail\WelcomeNewAccount` es el correo de bienvenida: usuario/contraseña generados +
+  el manual adjunto (`resources/documents/manual-de-usuario.pdf` — SÍ está en git, a
+  diferencia de los PDFs de `../documentacion/`, porque este se adjunta en producción en
+  tiempo de ejecución). Se dispara desde `CreateUserForm::createUser()` y
+  `CreateCompany::createCompany()`, envuelto en try/catch — si el envío falla (dominio no
+  verificado, lo que sea), la cuenta se crea igual y la pantalla muestra `$emailSent` para
+  avisar que hay que compartir la contraseña a mano. Nunca lo deshagas: es la única red de
+  seguridad contra el error real que ya pasó una vez (se creó una cuenta, no se guardó la
+  contraseña, hubo que borrar todo y cancelar la suscripción de Stripe a mano).
+- Al probar envíos localmente, usa un email real verificado (la cuenta de Resend) o revisa
+  `storage/logs/laravel.log` para el motivo exacto del rechazo — no asumas que un
+  `emailSent = false` es un bug del código antes de mirar el log.
+
 ## Pendientes reales (no inventes que ya están resueltos)
 
 - Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup
@@ -102,7 +129,8 @@ producto/negocio; este archivo es la referencia técnica rápida.
   revisión de Meta para self-hosted, documentado en `documentacion/`).
 - Envío real de WhatsApp desde plantillas — sigue simulado, depende de lo anterior.
 - Stripe en modo test — falta activar cuenta real antes de cobrar de verdad.
-- Correos no se envían de verdad (`MAIL_MAILER=log`), ni en producción.
+- Correo real conectado (Resend) pero limitado al remitente de pruebas hasta que se
+  verifique un dominio propio — ver sección de arriba.
 - Sin queue worker real, sin pruebas automatizadas (Pest instalado, sin usar), sin cron
   real en Railway (bloqueado por el plan gratuito — hay un middleware
   `CheckRecurringMessages` como workaround), sin monitoreo de errores, sin respaldos
