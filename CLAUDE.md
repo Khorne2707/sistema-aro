@@ -131,6 +131,24 @@ visualmente con `pdftoppm -png -r 80 archivo.pdf preview` antes de darlo por bue
 la tabla no cabe en lo que queda de página; se resolvió quitándolo de `table` y dejando
 `break-after: avoid-page` en los encabezados.
 
+**`Sistema ARO - Manual de Usuario.docx/.pdf`** es distinto a los otros tres — es un
+documento formal (Word real, no HTML con estética de producto SaaS) pensado para
+mandarse a usuarios nuevos junto con sus credenciales. Se genera con
+`docs/pdf-sources/manual-usuario/build_manual.py` (python-docx, requiere
+`pip3 install --user python-docx`), no con HTML/Chrome. Para regenerar:
+
+```
+python3 docs/pdf-sources/manual-usuario/build_manual.py
+soffice --headless --convert-to pdf "Sistema ARO - Manual de Usuario.docx"
+```
+
+(`soffice` es LibreOffice — `brew install --cask libreoffice` si no está.) Usarlo también
+para el PDF, no Chrome, así el .docx y el .pdf son fieles entre sí. Este documento
+**no debe llevar la contraseña de nadie** — es genérico y reutilizable para cualquier
+usuario nuevo; las credenciales van en el cuerpo del correo/mensaje que lo acompaña, no
+en el documento. Si agregas tablas largas, dale `w:cantSplit` + `w:tblHeader` a las filas
+(ver el helper `add_table` en el script) para que no se corten feo entre páginas.
+
 Después de copiar el PDF final a `../documentacion/`, esa carpeta **no está bajo git**
 (es hermana de este repo, no está adentro) — si quieres que quede versionada, tendría que
 moverse dentro de este repo o iniciarse como su propio repo; pregúntale a Jonathan antes
