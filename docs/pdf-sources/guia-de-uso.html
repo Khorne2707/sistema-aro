@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Sistema ARO — Guía de uso</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --bg-alt: #FAFAFA;
+    --surface: #FFFFFF;
+    --border-subtle: #ECECF0;
+    --border-default: #E4E4E7;
+    --text-primary: #0A0A0A;
+    --text-secondary: #3F3F46;
+    --text-muted: #71717A;
+    --accent: #5E6AD2;
+    --accent-hover: #4F5BCC;
+    --accent-subtle: rgba(94,106,210,0.08);
+    --accent-ring: rgba(94,106,210,0.18);
+    --success: #0D9668;
+    --success-subtle: rgba(13,150,104,0.08);
+    --warning: #B45309;
+    --warning-subtle: rgba(245,158,11,0.1);
+    --danger: #DC2626;
+    --danger-subtle: rgba(220,38,38,0.08);
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-secondary);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    font-size: 16px;
+  }
+  a { color: var(--accent); }
+
+  .shell {
+    display: flex;
+    max-width: 1180px;
+    margin: 0 auto;
+    align-items: flex-start;
+    gap: 56px;
+    padding: 0 32px;
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 40px;
+    flex: 0 0 220px;
+    padding: 40px 0;
+    font-family: var(--font-mono);
+  }
+  nav.toc .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  nav.toc a {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 0;
+    border-left: 2px solid transparent;
+    padding-left: 12px;
+    margin-left: -13px;
+  }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); }
+
+  main { flex: 1 1 auto; min-width: 0; padding: 40px 0 120px; }
+
+  header.hero { margin-bottom: 56px; }
+  .eyebrow-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-subtle);
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: 42px; font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.1;
+    color: var(--text-primary);
+    text-wrap: balance;
+    margin-bottom: 16px;
+  }
+  .lead {
+    font-size: 18px; line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 62ch;
+  }
+
+  section { margin-bottom: 64px; }
+  section h2 {
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+  section > .section-sub {
+    font-size: 15px; color: var(--text-muted); margin-bottom: 28px; max-width: 62ch;
+  }
+  h3 {
+    font-size: 18px; font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  p { max-width: 68ch; margin-bottom: 14px; font-size: 15.5px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-primary); font-weight: 600; }
+
+  .steps { display: flex; flex-direction: column; gap: 0; margin-top: 24px; border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .step { display: flex; gap: 18px; padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--accent-subtle);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-body h4 { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+  .step-body p { font-size: 14.5px; margin: 0; }
+
+  .module {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 28px 30px;
+    margin-bottom: 20px;
+  }
+  .module-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+  .module-head h3 { margin: 0; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .pill.ready { color: var(--success); background: var(--success-subtle); }
+  .pill.ready::before { background: var(--success); }
+  .pill.partial { color: var(--warning); background: var(--warning-subtle); }
+  .pill.partial::before { background: var(--warning); }
+  .pill.pending { color: var(--danger); background: var(--danger-subtle); }
+  .pill.pending::before { background: var(--danger); }
+
+  .checklist { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; background: var(--border-subtle); }
+  .check-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 22px; background: var(--surface); }
+  .check-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-top: 1px; }
+  .check-icon.ready { background: var(--success-subtle); color: var(--success); }
+  .check-icon.pending { background: var(--danger-subtle); color: var(--danger); }
+  .check-row .check-body h4 { font-size: 14.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .check-row .check-body p { font-size: 14px; margin: 0; }
+
+  dl.glossary { display: grid; grid-template-columns: max-content 1fr; gap: 14px 24px; border-top: 1px solid var(--border-subtle); padding-top: 24px; }
+  dl.glossary dt { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); font-size: 14px; white-space: nowrap; padding-top: 2px; }
+  dl.glossary dd { font-size: 14.5px; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-subtle);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin-top: 20px;
+    font-size: 14.5px;
+  }
+  .callout.warn { border-left-color: var(--warning); background: var(--warning-subtle); }
+  .callout strong { color: var(--text-primary); }
+
+  footer {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  @media print {
+    .shell { display: block; padding: 0 12px; max-width: 100%; }
+    nav.toc { display: none; }
+    main { padding: 12px 0 40px; }
+    
+    .module, .step, .check-row, .callout { break-inside: avoid-page; }
+    h2, h3 { break-after: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <main>
+    <header class="hero">
+      <span class="eyebrow-badge">Guía de uso · sin conocimientos técnicos</span>
+      <h1>Sistema ARO</h1>
+      <p class="lead">
+        Esta guía explica, en lenguaje sencillo, qué es Sistema ARO, cómo lo usa un cliente día a día, y qué tan listo está el sistema hoy. Ya está publicado en internet y en uso piloto real — no necesitas saber nada de programación para entenderla.
+      </p>
+    </header>
+
+    <section id="que-es">
+      <h2>¿Qué es Sistema ARO?</h2>
+      <p>
+        Sistema ARO es una plataforma de suscripción mensual o anual para negocios. En un solo lugar, una empresa puede organizar a sus clientes y prospectos, dar seguimiento a sus ventas, generar propuestas comerciales, planear campañas de anuncios, responder mensajes de redes sociales de forma automática, y usar asistentes de inteligencia artificial que ayudan con tareas repetitivas.
+      </p>
+      <p>
+        Es un producto separado de la página web de presentación de ARO Automatización de Negocios (la que capta clientes interesados en el diagnóstico gratuito). Sistema ARO es la herramienta que esos clientes usan una vez que contratan el servicio.
+      </p>
+    </section>
+
+    <section id="empezar">
+      <h2>Cómo empieza a usarlo un cliente</h2>
+      <p class="section-sub">El proceso, de principio a fin, para que un negocio nuevo entre a usar el sistema.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>El administrador de la plataforma le da de alta su empresa</h4>
+            <p>Por ahora el registro público está cerrado a propósito (mientras dura la venta directa/el piloto). Desde el login hay un enlace directo de WhatsApp para pedir acceso; el administrador crea la empresa y la cuenta del dueño en un solo paso, y le comparte una contraseña temporal.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>El dueño elige un plan y empieza su prueba gratuita</h4>
+            <p>Tiene 14 días gratis antes de que se le cobre (requiere tarjeta desde el inicio). Puede elegir pagar mensual ($2,999 MXN) o anual ($29,990 MXN, equivalente a 2 meses gratis).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Entra a su panel y empieza a usar los módulos</h4>
+            <p>Desde ahí organiza contactos, da seguimiento a ventas, genera propuestas, planea campañas y usa los asistentes de IA.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>El dueño da de alta a su propio equipo</h4>
+            <p>Desde "Configuración de la Empresa" crea cuentas directamente para sus compañeros (mismo motivo: el registro público está cerrado). Todos los miembros de esa empresa ven la misma información — es un espacio compartido para su negocio, no una cuenta individual.</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Dato clave:</strong> cada empresa que se registra solo puede ver su propia información. Se probó de verdad, no solo en teoría: se creó una segunda empresa con datos de prueba y se confirmó que ningún cliente puede ver, ni por accidente, los datos de otro.
+      </div>
+    </section>
+
+    <section id="panel">
+      <h2>El panel principal</h2>
+      <p>
+        Es la primera pantalla que ve un usuario al entrar. El menú de navegación es un carrusel horizontal para no saturar la pantalla con tantas secciones — hay flechas a los costados para desplazarse entre módulos. Desde ahí también se puede cambiar la foto de perfil personal y el logo de la empresa.
+      </p>
+    </section>
+
+    <section id="empresas-contactos">
+      <h2>Empresas y Contactos</h2>
+      <p class="section-sub">El directorio central de con quién se está hablando.</p>
+      <div class="module">
+        <div class="module-head">
+          <h3>Empresas</h3>
+          <span class="pill ready">Listo</span>
+        </div>
+        <p>Un registro de las empresas con las que el cliente hace negocios: nombre, RFC, giro y notas. Es opcional — un contacto puede existir sin estar ligado a una empresa.</p>
+      </div>
+      <div class="module">
+        <div class="module-head">
+          <h3>Contactos</h3>
+          <span class="pill ready">Listo</span>
+        </div>
+        <p>Las personas específicas: nombre, correo, teléfono y de dónde llegaron (WhatsApp, formulario web, referido, etc.). Cada contacto tiene su propia ficha con todo su historial.</p>
+        <p>Cada contacto tiene además un <strong>estado de seguimiento</strong> — Nuevo prospecto, Sin contestar, o En proceso de venta — que se cambia con un menú directo desde la lista, sin necesidad de entrar a la ficha. Cambiar el estado puede disparar automáticamente un mensaje de WhatsApp configurado para ese momento (ver "Mensajes Automáticos" más abajo).</p>
+      </div>
+    </section>
+
+    <section id="negocios">
+      <h2>Negocios (seguimiento de ventas)</h2>
+      <p>
+        Cada oportunidad de venta se organiza en etapas — como un tablero visual — desde "Nuevo" hasta "Ganado" o "Perdido". Cada empresa recibe automáticamente un flujo de 6 etapas al registrarse: Nuevo, Contactado, Propuesta enviada, Negociación, Ganado, Perdido.
+      </p>
+      <p>
+        Dentro de la ficha de cada contacto también se pueden agendar <strong>seguimientos</strong> (llamadas, correos, mensajes de WhatsApp o notas) con fecha límite, y marcarlos como completados. Esto es lo que evita que un prospecto se quede sin atención.
+      </p>
+    </section>
+
+    <section id="propuestas">
+      <h2>Propuestas</h2>
+      <p>
+        Desde la ficha de un contacto se puede crear una propuesta comercial de dos formas: escribirla desde cero, o pedirle a la inteligencia artificial que genere un primer borrador a partir de una breve descripción de lo que se quiere ofrecer.
+      </p>
+      <p>
+        Cada propuesta se puede editar, marcar como enviada/aceptada/rechazada, y <strong>descargar como PDF</strong> con un diseño profesional listo para mandar al cliente.
+      </p>
+    </section>
+
+    <section id="campanas">
+      <h2>Campañas</h2>
+      <p>
+        Un espacio para planear campañas de anuncios (WhatsApp, Meta, Google, u otro canal): nombre, objetivo, presupuesto, fechas, y el copy del anuncio — que también se puede redactar con IA a partir de un objetivo breve.
+      </p>
+      <div class="callout">
+        <strong>Qué hace y qué no hace todavía:</strong> este módulo es un planeador. No publica el anuncio de verdad en Meta o Google Ads — eso requiere conectar esas cuentas de publicidad, un paso aparte que todavía no está construido. Por ahora, deja el copy y el plan listos para que el equipo los use donde publique sus anuncios.
+      </div>
+    </section>
+
+    <section id="mensajes-automaticos">
+      <h2>Mensajes Automáticos</h2>
+      <p>
+        Plantillas de WhatsApp que se envían solas cuando ocurre un evento: en cuanto entra un contacto nuevo, o en cuanto un contacto cambia a un estado de seguimiento específico. Se puede configurar que un mensaje se repita cada cierta cantidad de días mientras el contacto siga en ese estado (por ejemplo, recordarle cada 3 días a alguien que sigue "Sin contestar"). El texto de cada plantilla también se puede redactar con IA.
+      </p>
+      <div class="callout warn">
+        <strong>Modo simulación todavía:</strong> el canal de WhatsApp real no está conectado, así que estos mensajes se generan y quedan registrados en el historial del contacto, pero no se envían de verdad todavía. En cuanto se conecte WhatsApp, empiezan a salir sin tener que reconfigurar nada.
+      </div>
+    </section>
+
+    <section id="ia">
+      <h2>Empleados Digitales (Inteligencia Artificial)</h2>
+      <p class="section-sub">Piensa en ellos como asistentes de escritorio que nunca se cansan y siempre están disponibles. Los cuatro ya funcionan con IA real.</p>
+      <div class="module">
+        <div class="module-head">
+          <h3>Redactor de Plantillas</h3>
+          <span class="pill ready">Funcionando</span>
+        </div>
+        <p>Genera el texto de una plantilla de mensaje automático a partir de un objetivo breve.</p>
+      </div>
+      <div class="module">
+        <div class="module-head">
+          <h3>Redactor de Propuestas</h3>
+          <span class="pill ready">Funcionando</span>
+        </div>
+        <p>Genera el primer borrador completo de una propuesta comercial, con secciones de diagnóstico, alcance, inversión y siguientes pasos.</p>
+      </div>
+      <div class="module">
+        <div class="module-head">
+          <h3>Redactor de Anuncios</h3>
+          <span class="pill ready">Funcionando</span>
+        </div>
+        <p>Genera el copy de un anuncio para las Campañas a partir de canal, objetivo y un breve.</p>
+      </div>
+      <div class="module">
+        <div class="module-head">
+          <h3>Chatbot Automático</h3>
+          <span class="pill partial">Funcionando · sin canal real</span>
+        </div>
+        <p>Responde automáticamente los mensajes que lleguen a la Bandeja de Mensajes, imitando el tono real con el que el equipo ya contesta. Si no está seguro de la respuesta (una queja, una negociación, algo que requiere un dato específico), no inventa nada: deja la conversación marcada como "Necesita respuesta" para que una persona la tome. En cuanto un agente humano responde de verdad, las automatizaciones de ese contacto se pausan solas.</p>
+      </div>
+      <div class="callout">
+        <strong>Todos generan texto real hoy.</strong> La única pieza que falta para que el chatbot conteste mensajes de verdad (no solo simulados) es tener un canal de WhatsApp/Instagram/Messenger conectado — ver la sección de Bandeja de Mensajes.
+      </div>
+    </section>
+
+    <section id="mensajes">
+      <h2>Bandeja de Mensajes</h2>
+      <p>
+        Es un espacio para leer y responder, desde un solo lugar, los mensajes que lleguen por WhatsApp, Instagram o Facebook Messenger — sin tener que entrar a cada aplicación por separado. Cada empresa cliente tiene su propio espacio privado de mensajes, separado del de las demás. Cuando llega un mensaje nuevo sin responder, aparece un aviso visible en el menú de navegación.
+      </p>
+      <div class="callout warn">
+        <strong>Estado actual:</strong> el espacio ya está construido, probado y listo, pero temporalmente pausado mientras se resuelve un límite de recursos del plan de hospedaje. Conectar cada canal (WhatsApp, Instagram, Facebook) requiere trámites y credenciales oficiales de Meta, y es un paso que se hace <strong>por cada cliente</strong>, no una sola vez para todos.
+      </div>
+    </section>
+
+    <section id="reportes">
+      <h2>Reportes</h2>
+      <p>
+        Una pantalla de números clave para tomar decisiones: cuántos negocios están abiertos, ganados o perdidos y su valor total; cuántos seguimientos están pendientes o vencidos; cuántas propuestas se han enviado y qué porcentaje se acepta; y cuántas tareas han ejecutado los Empleados Digitales. Se puede exportar a PDF.
+      </p>
+    </section>
+
+    <section id="seguridad-usuario">
+      <h2>Seguridad de tu cuenta</h2>
+      <p class="section-sub">Lo que puede activar cualquier usuario desde su Perfil, sin ayuda técnica.</p>
+      <div class="module">
+        <div class="module-head">
+          <h3>Verificación en dos pasos</h3>
+          <span class="pill ready">Disponible</span>
+        </div>
+        <p>Usa Google Authenticator (o cualquier app similar) para pedir un código además de tu contraseña al iniciar sesión.</p>
+      </div>
+      <div class="module">
+        <div class="module-head">
+          <h3>Llaves de Acceso</h3>
+          <span class="pill ready">Disponible</span>
+        </div>
+        <p>Inicia sesión con Touch ID, Face ID, Windows Hello o una llave de seguridad física, en vez de escribir tu contraseña cada vez.</p>
+      </div>
+      <div class="callout">
+        <strong>Ninguna de las dos es obligatoria hoy</strong> salvo para la cuenta de administrador de la plataforma, que sí exige tener la verificación en dos pasos activa antes de poder crear empresas nuevas.
+      </div>
+    </section>
+
+    <section id="roles">
+      <h2>¿Quién puede hacer qué?</h2>
+      <p>Dentro de cada empresa registrada existen roles:</p>
+      <dl class="glossary" style="border-top:none; padding-top:0;">
+        <dt>Propietario</dt>
+        <dd>La persona dueña de la empresa dentro del sistema. Controla la suscripción, crea cuentas nuevas para su equipo, y puede quitar miembros.</dd>
+        <dt>Miembros</dt>
+        <dd>Compañeros de trabajo dados de alta por el propietario. Ven y usan la misma información que él.</dd>
+      </dl>
+      <p style="margin-top:18px;">
+        Además existe una cuenta especial de <strong>administrador de la plataforma</strong> (para el dueño del negocio de Sistema ARO, no para los clientes) que puede entrar a revisar el sistema sin pagar una suscripción, y que es la única con acceso a la pantalla de "Crear Empresa Nueva".
+      </p>
+    </section>
+
+    <section id="estado">
+      <h2>Estado actual del proyecto</h2>
+      <p class="section-sub">Qué se puede usar hoy mismo, y qué falta antes de vender a más clientes reales.</p>
+      <h3 style="margin-top:8px;">Lo que ya funciona</h3>
+      <div class="checklist" style="margin-bottom:28px;">
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>El sistema está publicado en internet</h4><p>Ya no vive solo en una computadora — cualquiera con una cuenta puede entrar desde donde sea.</p></div></div>
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>Registro, prueba gratuita y cobro con tarjeta</h4><p>Probado de principio a fin con pagos reales de prueba (falta pasar Stripe a modo real para cobrar dinero de verdad).</p></div></div>
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>Empresas, Contactos, Negocios, Propuestas y Campañas</h4><p>El corazón del sistema para organizar ventas y marketing.</p></div></div>
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>Los cuatro Empleados Digitales generan texto real</h4><p>Plantillas, propuestas, copy de anuncios y respuestas de chatbot — con IA real, no simulada.</p></div></div>
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>Seguridad de cuentas</h4><p>Verificación en dos pasos y llaves de acceso (Touch ID/Face ID) disponibles para cualquier usuario.</p></div></div>
+        <div class="check-row"><div class="check-icon ready">&#10003;</div><div class="check-body"><h4>Todo el sistema está en español</h4><p>Incluyendo los mensajes de error de los formularios.</p></div></div>
+      </div>
+      <h3>Lo que falta antes de recibir más clientes reales pagando</h3>
+      <div class="checklist">
+        <div class="check-row"><div class="check-icon pending">!</div><div class="check-body"><h4>Reactivar y conectar WhatsApp / Instagram / Facebook reales</h4><p>La infraestructura de mensajería está pausada temporalmente; conectar cada canal requiere trámite con Meta, por cada cliente.</p></div></div>
+        <div class="check-row"><div class="check-icon pending">!</div><div class="check-body"><h4>Activar el cobro con tarjetas reales</h4><p>Actualmente Stripe está en "modo de prueba" — no se puede cobrar dinero de verdad todavía.</p></div></div>
+        <div class="check-row"><div class="check-icon pending">!</div><div class="check-body"><h4>Enviar correos reales</h4><p>Hoy los correos (bienvenida, invitaciones, recuperar contraseña) no se envían de verdad, solo se registran internamente.</p></div></div>
+      </div>
+    </section>
+
+    <section id="glosario">
+      <h2>Glosario</h2>
+      <dl class="glossary">
+        <dt>Empresa / Team</dt>
+        <dd>El espacio privado de un cliente dentro del sistema. Toda su información vive ahí, separada de otros clientes.</dd>
+        <dt>Prueba gratuita / Trial</dt>
+        <dd>Los primeros 14 días después de registrarse, sin costo, antes de que empiece el cobro.</dd>
+        <dt>Empleado Digital</dt>
+        <dd>Un asistente de inteligencia artificial configurado para una tarea específica (redactar un mensaje, una propuesta, un anuncio, o responder un chat).</dd>
+        <dt>Pipeline</dt>
+        <dd>El flujo de etapas por las que pasa una venta, del primer contacto hasta ganarla o perderla.</dd>
+        <dt>Estado de seguimiento</dt>
+        <dd>Nuevo prospecto, Sin contestar, o En proceso de venta — la etiqueta que dispara los mensajes automáticos de un contacto.</dd>
+        <dt>Bandeja de Mensajes</dt>
+        <dd>El espacio para leer y responder mensajes de redes sociales desde un solo lugar.</dd>
+        <dt>Llave de acceso / Passkey</dt>
+        <dd>Una forma de iniciar sesión sin escribir contraseña, usando Touch ID, Face ID, Windows Hello, o una llave física.</dd>
+      </dl>
+    </section>
+
+    <footer>
+      Sistema ARO · Guía de uso · Documento de referencia, no sustituye una demostración en vivo del sistema. Última actualización: 24 de agosto de 2026.
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

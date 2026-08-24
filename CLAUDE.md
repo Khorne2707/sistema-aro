@@ -1,0 +1,137 @@
+# Sistema ARO — contexto para trabajar en este repo
+
+Este archivo se carga automáticamente en cualquier sesión de Claude Code abierta en este
+repo. Su objetivo es que una sesión nueva entienda el estado real y las decisiones ya
+tomadas sin que el usuario (Jonathan) tenga que volver a explicar todo. Está vivo:
+actualízalo cuando algo aquí deje de ser cierto.
+
+## Qué es esto
+
+SaaS B2B de pago para negocios (CRM + IA + mensajería). Producto **separado** del sitio
+de marketing estático de ARO Automatización de Negocios (`../Proyecto_completo/`, no
+tocar). Jonathan está haciendo un piloto en su propio negocio de bienes raíces antes de
+vender a clientes externos — por eso varias decisiones (registro cerrado, Chatwoot
+pausado) son intencionales, no descuidos.
+
+Documentación más larga y para no-técnicos en `../documentacion/` (fuera de este repo,
+sube esos PDFs a mano si cambian — ver `docs/pdf-sources/` abajo). Léela para contexto de
+producto/negocio; este archivo es la referencia técnica rápida.
+
+## Stack y dónde vive cada cosa
+
+- PHP 8.4 + Laravel 13 + Livewire 3 + Jetstream 5 (Teams + roles) + Fortify + Cashier/Stripe.
+- Local: MySQL 9.6 standalone (Homebrew) vía Laravel Herd, `http://sistema-aro.test`.
+  `export PATH="$HOME/Library/Application Support/Herd/bin":$PATH` antes de cualquier
+  `php`/`artisan` en una terminal nueva.
+- Producción: Railway. Servicio `sistema-aro-web` (Nixpacks) + `sistema-aro-db` (MySQL
+  8.0). Deploy manual: `git push origin main` luego
+  `railway up --service sistema-aro-web --detach`. El `startCommand` en `railway.json` ya
+  corre `migrate --force`, `storage:link`, `config:cache`, `route:cache` — no hace falta
+  hacerlo a mano.
+- Chatwoot (mensajería unificada) corre como servicios separados en Railway
+  (`chatwoot-web`/`chatwoot-db`/`chatwoot-redis`), **actualmente pausados/offline** —
+  bloqueados por el límite de servicios del plan gratuito de Railway al intentar agregar
+  el worker de Sidekiq. El código que los consume (`ChatwootService`,
+  `ChatwootWebhookController`) ya está listo y probado con datos simulados.
+
+## Decisiones de arquitectura que no son obvias leyendo el código
+
+- **`Team` es el tenant y el facturable**, no `User`
+  (`Cashier::useCustomerModel(Team::class)`). Cada empresa cliente = una fila en `teams`.
+- **`App\Traits\BelongsToTeam`** pone un global scope + auto-fill de `team_id` basado en
+  `Auth::user()->currentTeam`. Esto es un *no-op* fuera de una request autenticada (jobs,
+  comandos artisan, el webhook de Chatwoot) — en esos sitios siempre hay que pasar
+  `team_id` explícito, nunca asumir el scope. Verificado en vivo que el aislamiento entre
+  empresas funciona (no solo por inspección de código).
+- **Todo corre con `dispatchSync()`**, no `dispatch()` normal — no hay queue worker
+  levantado (`QUEUE_CONNECTION=database` pero sin worker). Si algo cambia a `dispatch()`
+  sin levantar un worker, se queda atorado para siempre sin ejecutarse.
+- **El envío real de WhatsApp está simulado.** `WhatsAppMessageService::sendText()`
+  siempre resuelve a `simulado` — no hay canal real conectado. Los mensajes automáticos
+  se generan y se registran (marcados "(Simulado)" en el historial del contacto) pero no
+  salen de verdad. Esto cambia solo cuando `channelReady()` se conecte a un canal real.
+- **Registro público desactivado a propósito** (`Features::registration()` comentado en
+  `config/fortify.php`) mientras dura el piloto/venta directa. Onboarding real:
+  - Empresa nueva → solo `is_admin` (y con 2FA activo) puede crear una vía "Crear Empresa
+    Nueva" (`App\Livewire\Admin\CreateCompany`), que reutiliza la acción `CreateTeam` de
+    Jetstream para que se disparen los listeners de setup (pipeline, empleados digitales
+    por defecto).
+  - Usuario nuevo dentro de una empresa existente → el owner usa "Crear Cuenta Nueva"
+    (`App\Livewire\Teams\CreateUserForm`) en Configuración de la Empresa. El formulario
+    nativo de Jetstream "Agregar Miembro" sigue ahí pero solo sirve para gente que **ya
+    tiene cuenta** en el sistema (otro caso de uso, no lo elimines).
+  - El login tiene un enlace de WhatsApp ("¿Tu empresa todavía no tiene cuenta?") para que
+    prospectos pidan acceso, ya que no hay self-service.
+- **Los 4 "Empleados Digitales"** (`task_type` en `digital_employees`) son
+  `draft_message_template`, `draft_proposal`, `draft_campaign_copy`, `auto_reply_chat` —
+  cada uno resuelto a una clase en `app/DigitalEmployees/Tasks/` dentro del job
+  `ExecuteDigitalEmployeeTask`. El chatbot (`auto_reply_chat`) escala a un humano
+  respondiendo exactamente el texto `NECESITA_HUMANO`; cuando un agente humano responde
+  de verdad vía Chatwoot, `ChatwootWebhookController` pausa las automatizaciones de ese
+  contacto (`contacts.automation_paused_at`).
+- **Gotcha de Blade:** un placeholder literal como `{{nombre}}` en un `.blade.php` debe
+  escribirse `@{{nombre}}` (prefijo `@`), nunca `{{ '{{nombre}}' }}` — esto último rompe
+  el compilador de Blade (hace match no-greedy del primer `}}`).
+- **`.env` nunca se sube a git** (confirmado limpio en todo el historial). Variables de
+  producción se manejan con `railway variables --service sistema-aro-web`.
+
+## Seguridad (revisión hecha el 22 de agosto de 2026 — ver `documentacion/` para detalle)
+
+- Aislamiento entre empresas verificado en vivo (ver arriba).
+- Contraseñas: mínimo 10 caracteres + mayúsculas + minúsculas + números
+  (`Password::defaults()` en `AppServiceProvider`). Límite de intentos de login: 5/min
+  (Fortify, sin modificar).
+- 2FA (TOTP/Google Authenticator) y llaves de acceso (WebAuthn — Touch ID/Face ID/llave
+  física, vía `laravel/passkeys` + npm `@laravel/passkeys`) disponibles para cualquier
+  usuario desde su Perfil. **Obligatorio solo para `is_admin`** —
+  `EnsureUserIsAdmin` exige `two_factor_confirmed_at` no nulo antes de dejar pasar al
+  panel de admin.
+- Webhook de Chatwoot (`/webhooks/chatwoot/{team}`) exige `?secret=` comparado con
+  `CHATWOOT_WEBHOOK_SECRET` (`hash_equals`) + rate limit 120/min. Antes de esto no
+  verificaba nada — si tocas ese controller, no quites esta verificación.
+- `SecurityHeaders` middleware agrega CSP conservadora (sin restringir
+  `script-src`/`style-src` a propósito: varias vistas usan `onchange="@this.call(...)"`
+  inline que una CSP estricta rompería) + headers estándar (X-Frame-Options, HSTS, etc.).
+- `is_admin` en `User` nunca está en `$fillable` — no hay forma de auto-otorgárselo desde
+  un formulario.
+
+## Pendientes reales (no inventes que ya están resueltos)
+
+- Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup
+  con Coexistencia, viable en México) e Instagram/Messenger (riesgo de rechazo en
+  revisión de Meta para self-hosted, documentado en `documentacion/`).
+- Envío real de WhatsApp desde plantillas — sigue simulado, depende de lo anterior.
+- Stripe en modo test — falta activar cuenta real antes de cobrar de verdad.
+- Correos no se envían de verdad (`MAIL_MAILER=log`), ni en producción.
+- Sin queue worker real, sin pruebas automatizadas (Pest instalado, sin usar), sin cron
+  real en Railway (bloqueado por el plan gratuito — hay un middleware
+  `CheckRecurringMessages` como workaround), sin monitoreo de errores, sin respaldos
+  automáticos de BD.
+- El Plan Financiero (`documentacion/Plan Financiero ARO.pdf`) tiene supuestos de costo
+  de infraestructura basados en un VPS genérico que nunca se usó (se desplegó en Railway
+  en su lugar) — no confíes en esos números sin confirmar con Jonathan el costo real
+  actual de Railway antes de citarlos.
+
+## Documentación de negocio (PDFs)
+
+`../documentacion/*.pdf` — guía de uso, documentación técnica y plan financiero, pensados
+para gente no técnica. Las fuentes HTML (mismo contenido, editables) están en
+`docs/pdf-sources/` en este repo. Para regenerar un PDF tras editar el HTML:
+
+```
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
+  --print-to-pdf="nombre.pdf" "file:///ruta/al/archivo.html"
+```
+
+(La flag correcta para quitar el header/footer del navegador es `--no-pdf-header-footer`,
+no `--print-to-pdf-no-header` — esa última no existe y falla silenciosamente.) Verifica
+visualmente con `pdftoppm -png -r 80 archivo.pdf preview` antes de darlo por bueno —
+`break-inside: avoid-page` en un `<table>` grande puede dejar huecos en blanco enormes si
+la tabla no cabe en lo que queda de página; se resolvió quitándolo de `table` y dejando
+`break-after: avoid-page` en los encabezados.
+
+Después de copiar el PDF final a `../documentacion/`, esa carpeta **no está bajo git**
+(es hermana de este repo, no está adentro) — si quieres que quede versionada, tendría que
+moverse dentro de este repo o iniciarse como su propio repo; pregúntale a Jonathan antes
+de mover archivos de esa carpeta.

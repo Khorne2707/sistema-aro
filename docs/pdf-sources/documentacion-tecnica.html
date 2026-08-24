@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Documentación Técnica ARO</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --bg-alt: #FAFAFA;
+    --surface: #FFFFFF;
+    --border-subtle: #ECECF0;
+    --border-default: #E4E4E7;
+    --text-primary: #0A0A0A;
+    --text-secondary: #3F3F46;
+    --text-muted: #71717A;
+    --accent: #5E6AD2;
+    --accent-hover: #4F5BCC;
+    --accent-subtle: rgba(94,106,210,0.08);
+    --accent-ring: rgba(94,106,210,0.18);
+    --success: #0D9668;
+    --success-subtle: rgba(13,150,104,0.08);
+    --warning: #B45309;
+    --warning-subtle: rgba(245,158,11,0.1);
+    --danger: #DC2626;
+    --danger-subtle: rgba(220,38,38,0.08);
+    --code-bg: #F4F4F6;
+    --code-border: #E4E4E7;
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text-secondary); line-height: 1.65; -webkit-font-smoothing: antialiased; font-size: 15.5px; }
+  a { color: var(--accent); }
+
+  .shell { display: flex; max-width: 1280px; margin: 0 auto; align-items: flex-start; gap: 48px; padding: 0 32px; }
+
+  nav.toc { position: sticky; top: 32px; flex: 0 0 230px; padding: 40px 0; font-family: var(--font-mono); }
+  nav.toc .group { margin-bottom: 20px; }
+  nav.toc .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  nav.toc a { display: block; font-size: 12.5px; color: var(--text-muted); text-decoration: none; padding: 5px 0 5px 12px; border-left: 2px solid transparent; margin-left: -13px; }
+
+  main { flex: 1 1 auto; min-width: 0; padding: 40px 0 120px; max-width: 860px; }
+
+  header.hero { margin-bottom: 48px; }
+  .eyebrow-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-subtle); padding: 5px 12px; border-radius: 20px; margin-bottom: 20px; }
+  h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--text-primary); text-wrap: balance; margin-bottom: 14px; }
+  .lead { font-size: 16.5px; line-height: 1.6; color: var(--text-secondary); max-width: 68ch; }
+
+  section { margin-bottom: 56px; }
+  section h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 6px; }
+  section > .section-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 22px; max-width: 68ch; }
+  h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.005em; margin: 26px 0 10px; }
+  h3:first-child { margin-top: 0; }
+  p { max-width: 72ch; margin-bottom: 12px; font-size: 14.5px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-primary); font-weight: 600; }
+  ul, ol { margin: 8px 0 14px 20px; }
+  li { font-size: 14.5px; margin-bottom: 6px; max-width: 68ch; }
+  code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); border: 1px solid var(--code-border); padding: 1px 6px; border-radius: 5px; color: var(--text-primary); }
+
+  pre { font-family: var(--font-mono); font-size: 13px; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 10px; padding: 16px 18px; overflow-x: auto; margin: 12px 0 16px; line-height: 1.6; }
+  pre code { background: none; border: none; padding: 0; color: var(--text-secondary); }
+  pre .c { color: var(--text-muted); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13.5px; }
+  .table-wrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+  td code { white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .pill.ready { color: var(--success); background: var(--success-subtle); }
+  .pill.ready::before { background: var(--success); }
+  .pill.partial { color: var(--warning); background: var(--warning-subtle); }
+  .pill.partial::before { background: var(--warning); }
+  .pill.pending { color: var(--danger); background: var(--danger-subtle); }
+  .pill.pending::before { background: var(--danger); }
+
+  .card { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface); padding: 22px 24px; margin-bottom: 16px; }
+  .card h4 { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .card p { font-size: 14px; margin: 0; }
+
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-subtle); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+  .callout.warn { border-left-color: var(--warning); background: var(--warning-subtle); }
+  .callout.danger { border-left-color: var(--danger); background: var(--danger-subtle); }
+  .callout strong { color: var(--text-primary); }
+
+  .step-mini { display: flex; gap: 12px; margin-bottom: 14px; }
+  .step-mini .n { flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-subtle); color: var(--accent); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .step-mini .b p { margin: 0; }
+  .step-mini .b strong { display: block; margin-bottom: 2px; }
+
+  footer { border-top: 1px solid var(--border-subtle); padding-top: 20px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+
+  @media print {
+    .shell { display: block; padding: 0 12px; max-width: 100%; }
+    nav.toc { display: none; }
+    main { padding: 12px 0 40px; max-width: 100%; }
+    
+    .card, pre, .step-mini, .callout { break-inside: avoid-page; }
+    h2, h3 { break-after: avoid-page; }
+    tr { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <main>
+    <header class="hero">
+      <span class="eyebrow-badge">Referencia técnica · para Jonathan</span>
+      <h1>Documentación Técnica ARO</h1>
+      <p class="lead">
+        Stack, arquitectura, integraciones externas, seguridad implementada, cómo tocar la base de datos local y de producción sin romper nada, y el estado real del proyecto: qué falta y qué vale la pena mejorar. Estado al 24 de agosto de 2026 — el sistema ya está desplegado y en uso piloto real.
+      </p>
+    </header>
+
+    <section id="stack">
+      <h2>Stack tecnológico</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Capa</th><th>Tecnología</th><th>Detalle</th></tr>
+          <tr><td>Lenguaje / Framework</td><td><code>PHP 8.4.23</code> + <code>Laravel 13.26</code></td><td>Local vía Laravel Herd; en producción vía Nixpacks</td></tr>
+          <tr><td>Interfaz interactiva</td><td><code>Livewire 3.8</code> + <code>Jetstream 5.5</code></td><td>Stack Livewire de Jetstream (sin Vue/React); Teams + roles activado</td></tr>
+          <tr><td>Base de datos</td><td>MySQL</td><td>Local: MySQL 9.6 standalone (Homebrew, sin XAMPP). Producción: MySQL 8.0.46 gestionado por Railway (<code>sistema-aro-db</code>)</td></tr>
+          <tr><td>Despliegue</td><td>Railway</td><td>Servicio <code>sistema-aro-web</code> (build Nixpacks), volumen persistente para archivos públicos, deploy manual vía <code>railway up</code></td></tr>
+          <tr><td>Control de versiones</td><td>Git + GitHub</td><td>Repo privado <code>Khorne2707/sistema-aro</code>, rama <code>main</code></td></tr>
+          <tr><td>Pagos</td><td><code>laravel/cashier 16.7</code> + Stripe</td><td>Modo <strong>test</strong> todavía. Facturable = <code>Team</code>, no <code>User</code></td></tr>
+          <tr><td>PDF</td><td><code>barryvdh/laravel-dompdf 3.1</code></td><td>Generación de propuestas y reportes en PDF, PHP puro (sin Chromium)</td></tr>
+          <tr><td>IA</td><td>Anthropic Messages API</td><td>Llamada directa vía <code>Http</code> facade. <strong>Llave configurada y funcionando</strong> en producción</td></tr>
+          <tr><td>Mensajería unificada</td><td>Chatwoot (Ruby on Rails)</td><td>Self-hosted en Railway (Rails + Postgres + Redis). Actualmente <strong>pausado</strong> — ver sección de APIs externas</td></tr>
+          <tr><td>Autenticación</td><td>Fortify + <code>laravel/passkeys</code></td><td>Contraseña, 2FA (TOTP), y llaves de acceso (WebAuthn) — ver sección de Seguridad</td></tr>
+          <tr><td>Traducciones</td><td><code>laravel-lang/lang 15.34</code></td><td>Archivos de idioma oficiales de Laravel en español</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2>Arquitectura</h2>
+
+      <h3>Multi-tenancy: el modelo <code>Team</code> es el cliente</h3>
+      <p>
+        Cada empresa registrada es una fila en <code>teams</code>. Todas las tablas de módulos (<code>contacts</code>, <code>deals</code>, <code>proposals</code>, <code>campaigns</code>, <code>message_templates</code>, etc.) tienen una columna <code>team_id</code> y usan el trait <code>App\Traits\BelongsToTeam</code>, que hace dos cosas automáticamente:
+      </p>
+      <ul>
+        <li>Un <em>global scope</em> que filtra cualquier consulta por el <code>team_id</code> del usuario autenticado — así ningún modelo necesita acordarse de filtrar manualmente.</li>
+        <li>Un evento <code>creating</code> que rellena <code>team_id</code> automáticamente si no se especificó.</li>
+      </ul>
+      <div class="callout">
+        <strong>Verificado en vivo, no solo en teoría:</strong> se probó creando una segunda empresa con un contacto, y desde la cuenta original se intentó acceder a ese contacto tanto por consulta directa como simulando la URL exacta que usaría un usuario real — en ambos casos el sistema no lo encuentra. No es solo que no se muestre en pantalla: la consulta a la base de datos ni siquiera lo trae.
+      </div>
+      <div class="callout warn">
+        <strong>Riesgo conocido, ya documentado en el código:</strong> este scope automático depende de que haya un usuario autenticado en la sesión. Cualquier <em>job</em> o comando de Artisan que corra fuera de una petición web (los webhooks de Chatwoot, por ejemplo) no tiene "team actual" — ahí se pasa el <code>team_id</code> explícitamente en cada consulta, nunca se asume el scope global.
+      </div>
+
+      <h3>Facturación</h3>
+      <p>
+        Cashier normalmente factura al modelo <code>User</code>. Aquí se cambió a <code>Team</code> mediante <code>Cashier::useCustomerModel(Team::class)</code> en <code>AppServiceProvider::boot()</code>. La suscripción es de la <strong>empresa</strong>, no de la persona.
+      </p>
+
+      <h3>Empleados Digitales (patrón de ejecución)</h3>
+      <p>
+        Cada "Empleado Digital" es una fila en <code>digital_employees</code> con un <code>system_prompt</code>, un <code>task_type</code> y un flag <code>is_active</code>. El <code>task_type</code> se resuelve a una clase PHP concreta dentro del job <code>App\Jobs\ExecuteDigitalEmployeeTask</code>, que arma el prompt, llama a Claude, y guarda el resultado en <code>digital_employee_executions</code>. Hoy existen cuatro tipos, uno por cada tarea de IA del sistema:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <tr><th><code>task_type</code></th><th>Qué hace</th><th>Quién lo dispara</th></tr>
+          <tr><td><code>draft_message_template</code></td><td>Redacta una plantilla de WhatsApp reutilizable a partir de un objetivo breve</td><td>Botón "Generar con IA" en Mensajes Automáticos</td></tr>
+          <tr><td><code>draft_proposal</code></td><td>Redacta el borrador completo de una propuesta comercial</td><td>Botón "Generar con IA" en la ficha de un contacto</td></tr>
+          <tr><td><code>draft_campaign_copy</code></td><td>Redacta el copy de un anuncio a partir de canal + objetivo + brief</td><td>Botón "Generar con IA" en Campañas</td></tr>
+          <tr><td><code>auto_reply_chat</code></td><td>Responde mensajes entrantes imitando el tono real del equipo; escala a un humano si no sabe qué contestar</td><td>Automático, en cada mensaje entrante de la Bandeja de Mensajes (si está activado)</td></tr>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>Detalle importante, sigue vigente:</strong> este job se despacha con <code>dispatchSync()</code> en vez de <code>dispatch()</code> normal, porque no hay ningún proceso de cola (<em>queue worker</em>) corriendo en segundo plano. Si en algún punto se cambia a <code>dispatch()</code> sin levantar un worker, las tareas de IA se quedarán "atoradas" para siempre sin ejecutarse.
+      </div>
+
+      <h3>Chatbot con traspaso a humano</h3>
+      <p>
+        <code>AutoReplyChatTask</code> arma su prompt combinando hasta 5 mensajes reales recientes que el equipo ya envió (para imitar su tono) más el historial de la conversación puntual. Si la respuesta generada es exactamente el texto <code>NECESITA_HUMANO</code>, el sistema no envía nada y deja la conversación marcada como "Necesita respuesta" para que una persona la tome. Este patrón corre dentro de <code>ChatwootWebhookController</code>, que también registra cada mensaje entrante/saliente en <code>inbox_messages</code> y pausa las automatizaciones del contacto en cuanto un agente humano responde de verdad.
+      </p>
+    </section>
+
+    <section id="modulos">
+      <h2>Módulos construidos</h2>
+      <p class="section-sub">Todos viven bajo <code>app/Livewire/Crm/*</code> salvo el panel de administrador. Todas las rutas están protegidas por el middleware <code>subscribed</code> (o <code>admin</code> en el caso del panel de plataforma).</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Módulo</th><th>Componente Livewire</th><th>Qué hace</th></tr>
+          <tr><td>Empresas / Contactos</td><td><code>Companies</code>, <code>Contacts</code>, <code>ContactShow</code></td><td>Directorio + ficha con seguimientos, negocios y propuestas. Estado de seguimiento (<code>follow_up_status</code>) cambiable en línea sin entrar al contacto</td></tr>
+          <tr><td>Negocios</td><td><code>Deals</code></td><td>Tablero por etapas del pipeline de ventas</td></tr>
+          <tr><td>Propuestas</td><td><code>Proposals</code>, <code>ProposalShow</code></td><td>Redacción manual o con IA, exportación a PDF</td></tr>
+          <tr><td>Campañas</td><td><code>Campaigns</code></td><td>Planeador de campañas (WhatsApp/Meta/Google/otro) con copy generado por IA. No publica anuncios de verdad, solo planea y deja el copy listo</td></tr>
+          <tr><td>Mensajes Automáticos</td><td><code>MessageTemplates</code></td><td>Plantillas de WhatsApp disparadas por evento (contacto nuevo, o entrada a un estado de seguimiento) con frecuencia configurable de reenvío</td></tr>
+          <tr><td>Bandeja de Mensajes</td><td><code>Inbox</code></td><td>Conexión con Chatwoot, chatbot on/off, aviso de "necesita respuesta"</td></tr>
+          <tr><td>Reportes</td><td><code>Reports</code></td><td>Agregados de CRM, propuestas y ejecuciones de IA + exportación a PDF</td></tr>
+          <tr><td>Crear Cuenta Nueva</td><td><code>Teams\CreateUserForm</code></td><td>El owner crea cuentas para su equipo (registro público está cerrado)</td></tr>
+          <tr><td>Crear Empresa Nueva</td><td><code>Admin\CreateCompany</code></td><td>Solo <code>is_admin</code> + 2FA confirmado. Da de alta empresas cliente nuevas manualmente</td></tr>
+        </table>
+      </div>
+      <div class="callout warn">
+        <strong>El envío real de WhatsApp sigue simulado.</strong> <code>WhatsAppMessageService</code> (usado por los mensajes automáticos de plantillas) no está conectado a ningún canal real todavía — los mensajes se generan, se registran en el historial del contacto marcados como "(Simulado)", pero no salen de verdad. El chatbot de la Bandeja de Mensajes sí depende de que Chatwoot esté conectado a un canal real para tener algo que contestar.
+      </div>
+    </section>
+
+    <section id="seguridad">
+      <h2>Seguridad</h2>
+      <p class="section-sub">Revisión de código + pruebas reales hechas el 22 de agosto de 2026, más lo agregado a partir de esa revisión.</p>
+
+      <h3>Aislamiento entre empresas</h3>
+      <p>Cubierto en la sección de Arquitectura — verificado empíricamente, no solo por inspección de código.</p>
+
+      <h3>Autenticación</h3>
+      <ul>
+        <li>Contraseñas con hash <code>bcrypt</code>, nunca en texto plano.</li>
+        <li>Política de contraseña nueva: mínimo 10 caracteres, mayúsculas, minúsculas y números (<code>Password::defaults()</code> en <code>AppServiceProvider</code>).</li>
+        <li>Límite de intentos de login: 5 por minuto por correo + IP (Fortify, sin modificar).</li>
+        <li>2FA por TOTP (Google Authenticator u otra app compatible) — ya venía con Jetstream/Fortify, solo faltaba que el usuario lo activara.</li>
+        <li>Llaves de acceso (WebAuthn/passkeys): Touch ID, Face ID, Windows Hello o llave física. El modelo <code>User</code> no implementaba el contrato necesario — las rutas de <code>laravel/passkeys</code> existían pero estaban rotas si alguien las llamaba. Se agregó <code>implements PasskeyUser</code> + el trait de Fortify, la sección "Llaves de Acceso" en el Perfil, y el botón de login alterno, usando el paquete oficial <code>@laravel/passkeys</code> para la parte de navegador (WebAuthn).</li>
+        <li>Registro público desactivado a propósito (<code>Features::registration()</code> comentado) mientras dura la venta directa/piloto. El login tiene un enlace de WhatsApp para que empresas nuevas pidan que se les dé de alta manualmente.</li>
+      </ul>
+
+      <h3>Panel de administrador</h3>
+      <p>
+        <code>EnsureUserIsAdmin</code> exige <code>is_admin = true</code> <strong>y</strong> <code>two_factor_confirmed_at</code> no nulo — si el 2FA no está activo, redirige al Perfil con un aviso, no solo oculta el botón. <code>is_admin</code> nunca está en <code>$fillable</code>, así que no hay forma de auto-otorgárselo desde ningún formulario.
+      </p>
+
+      <h3>Webhooks y servicios externos</h3>
+      <ul>
+        <li>Stripe: firma verificada automáticamente por Cashier.</li>
+        <li><code>/webhooks/chatwoot/{team}</code>: antes no verificaba nada — cualquiera podía inyectar contactos/mensajes falsos a cualquier equipo por ID y hacer gastar llamadas a la IA. Ahora exige un secreto compartido (<code>CHATWOOT_WEBHOOK_SECRET</code>, comparado con <code>hash_equals</code>) como query param, más un límite de 120 peticiones/minuto.</li>
+      </ul>
+
+      <h3>Encabezados HTTP</h3>
+      <p>
+        <code>App\Http\Middleware\SecurityHeaders</code> agrega <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, <code>Strict-Transport-Security</code> (en HTTPS), y una <code>Content-Security-Policy</code> conservadora (<code>frame-ancestors</code>, <code>base-uri</code>, <code>object-src</code>, <code>upgrade-insecure-requests</code>).
+      </p>
+      <div class="callout warn">
+        <strong>Por qué la CSP no restringe <code>script-src</code>/<code>style-src</code>:</strong> varias vistas usan atributos inline (<code>onchange="@this.call(...)"</code>) para los selectores de estado/etapa. Una CSP estricta los rompería sin previo aviso. Se dejó fuera a propósito hasta que se pueda probar en un navegador real.
+      </div>
+
+      <h3>Producción</h3>
+      <p><code>APP_DEBUG=false</code>, <code>SESSION_SECURE_COOKIE=true</code>, cookies <code>httponly</code> + <code>samesite=lax</code>, sin vulnerabilidades conocidas en dependencias (<code>composer audit</code> limpio al 22 de agosto de 2026).</p>
+    </section>
+
+    <section id="carpetas">
+      <h2>Estructura de carpetas relevante</h2>
+      <pre><code>sistema-aro/
+  app/
+    Models/            <span class="c">// Team, Contact, Deal, Proposal...</span>
+    Livewire/
+      Crm/             <span class="c">// pantallas del CRM y campañas</span>
+      Teams/           <span class="c">// logo, crear cuenta nueva</span>
+      Admin/           <span class="c">// crear empresa nueva</span>
+    DigitalEmployees/  <span class="c">// 4 tipos de tarea de IA</span>
+    Jobs/              <span class="c">// tareas de IA y mensajes</span>
+    Services/          <span class="c">// Chatwoot, WhatsApp, reportes</span>
+    Http/
+      Controllers/     <span class="c">// webhooks, PDFs</span>
+      Middleware/      <span class="c">// admin, suscripción, seguridad</span>
+    Listeners/         <span class="c">// setup al crear equipo</span>
+    Traits/BelongsToTeam.php
+  database/migrations/ <span class="c">// historial de la BD</span>
+  resources/views/     <span class="c">// Blade + Livewire</span>
+  resources/js/app.js  <span class="c">// WebAuthn (passkeys)</span>
+  routes/web.php
+  railway.json          <span class="c">// build/deploy Railway</span>
+  .env                  <span class="c">// nunca se sube a git</span></code></pre>
+    </section>
+
+    <section id="apis">
+      <h2>APIs y servicios externos conectados</h2>
+
+      <div class="card">
+        <h4>Stripe <span class="pill ready" style="margin-left:8px;">Conectado · modo test</span></h4>
+        <p>Producto <code>Sistema ARO</code> con dos precios recurrentes (mensual y anual). El checkout, el webhook y la sincronización de suscripciones fueron probados con pagos de prueba reales (tarjeta <code>4242 4242 4242 4242</code>). Falta pasar la cuenta a modo real (datos fiscales/bancarios) antes de poder cobrar dinero de verdad.</p>
+      </div>
+
+      <div class="card">
+        <h4>Anthropic (Claude) <span class="pill ready" style="margin-left:8px;">Conectado y en uso</span></h4>
+        <p>Llave real configurada en producción. Los 4 Empleados Digitales generan texto real hoy: plantillas de WhatsApp, propuestas, copy de campañas y respuestas del chatbot — probado de extremo a extremo, incluyendo el traspaso a humano.</p>
+      </div>
+
+      <div class="card">
+        <h4>Chatwoot <span class="pill pending" style="margin-left:8px;">Pausado · sin canales</span></h4>
+        <p>Corre self-hosted en Railway (Rails + Postgres + Redis), no en la Mac local. Se pausó (<code>chatwoot-web</code> y <code>chatwoot-db</code> están <em>offline</em>) mientras el plan gratuito de Railway bloqueaba agregar el worker de Sidekiq como servicio adicional. Falta: reactivar los servicios, agregar <code>chatwoot-sidekiq</code>, y conectar WhatsApp (vía Embedded Signup con Coexistencia, ya investigado y viable en México) e Instagram/Messenger. El código de Laravel que consume Chatwoot (provisión de cuentas, SSO, webhook) ya está listo y probado con datos simulados.</p>
+      </div>
+    </section>
+
+    <section id="env">
+      <h2>Variables de entorno (<code>.env</code>)</h2>
+      <p class="section-sub">Por seguridad, esta tabla lista los nombres y su propósito — nunca los valores reales. El <code>.env</code> nunca se sube a git; en producción las variables viven en Railway (<code>railway variables</code>).</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Variable</th><th>Para qué es</th><th>Estado</th></tr>
+          <tr><td><code>DB_*</code></td><td>Conexión a MySQL</td><td><span class="pill ready">Configurado</span> (local y producción, valores distintos)</td></tr>
+          <tr><td><code>STRIPE_KEY</code> / <code>STRIPE_SECRET</code></td><td>Llaves de API de Stripe, modo test</td><td><span class="pill ready">Configurado</span></td></tr>
+          <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Verifica que los webhooks vengan realmente de Stripe</td><td><span class="pill ready">Configurado</span></td></tr>
+          <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Acceso a la API de Claude para los Empleados Digitales</td><td><span class="pill ready">Configurado y en uso</span></td></tr>
+          <tr><td><code>CHATWOOT_URL</code> / <code>CHATWOOT_PLATFORM_API_TOKEN</code></td><td>Conexión con la Platform API de Chatwoot</td><td><span class="pill pending">Sin valor en producción</span> (Chatwoot pausado)</td></tr>
+          <tr><td><code>CHATWOOT_WEBHOOK_SECRET</code></td><td>Verifica que los webhooks de Chatwoot vengan de verdad de Chatwoot</td><td><span class="pill ready">Configurado</span> (agregado el 22 de agosto de 2026, antes no existía verificación)</td></tr>
+          <tr><td><code>MAIL_MAILER</code></td><td>Cómo se envían los correos del sistema</td><td><span class="pill pending">En <code>log</code> — no se envían correos reales, ni en producción</span></td></tr>
+          <tr><td><code>APP_DEBUG</code></td><td>Muestra u oculta detalles de errores</td><td><span class="pill ready"><code>false</code> en producción</span> — verificado</td></tr>
+          <tr><td><code>APP_LOCALE</code></td><td>Idioma de la aplicación</td><td><span class="pill ready"><code>es</code></span></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="bd-general">
+      <h2>Base de datos: motor y tablas</h2>
+      <p>
+        Local: <strong>MySQL 9.6</strong> standalone vía Homebrew (no XAMPP). Producción: <strong>MySQL 8.0.46</strong> gestionado por Railway, servicio <code>sistema-aro-db</code>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Grupo</th><th>Tablas</th></tr>
+          <tr><td>Cuentas y facturación</td><td><code>users</code> (incluye <code>is_admin</code>, columnas de 2FA, <code>passkeys</code>), <code>teams</code> (incluye <code>logo_path</code>), <code>team_user</code>, <code>subscriptions</code>, <code>subscription_items</code></td></tr>
+          <tr><td>CRM</td><td><code>companies</code>, <code>contacts</code> (incluye <code>follow_up_status</code>, <code>automation_paused_at</code>, <code>external_id</code>), <code>pipelines</code>, <code>pipeline_stages</code>, <code>deals</code>, <code>activities</code></td></tr>
+          <tr><td>Propuestas y campañas</td><td><code>proposals</code>, <code>campaigns</code></td></tr>
+          <tr><td>Mensajes automáticos</td><td><code>message_templates</code>, <code>automated_messages</code></td></tr>
+          <tr><td>Empleados Digitales</td><td><code>digital_employees</code>, <code>digital_employee_tasks</code>, <code>digital_employee_executions</code></td></tr>
+          <tr><td>Mensajería</td><td><code>inbox_conversations</code>, <code>inbox_messages</code> (espejo local; las conversaciones reales viven en la base de datos de Chatwoot, no aquí)</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="bd-modificar">
+      <h2>Cómo modificar la base de datos</h2>
+      <p class="section-sub">Hay una distinción importante: cambiar la <strong>estructura</strong> (agregar una columna, una tabla) no es lo mismo que cambiar los <strong>datos</strong> (editar un registro, borrar una fila de prueba).</p>
+
+      <h3>Local — línea de comandos (mysql CLI)</h3>
+      <pre><code>mysql -u root -h 127.0.0.1 -P 3306 sistema_aro</code></pre>
+      <p>Una vez dentro, SQL estándar: <code>SELECT * FROM contacts;</code>, <code>SHOW TABLES;</code>, etc. Cualquier cliente gráfico (TablePlus, Sequel Ace) también conecta directo con esos mismos datos.</p>
+
+      <h3>Local — Tinker (a través de los modelos de Laravel)</h3>
+      <p>La forma más <strong>segura</strong> de tocar datos, porque respeta las reglas de la aplicación (por ejemplo, el aislamiento automático por empresa). Ideal para crear/editar/borrar registros de prueba.</p>
+      <pre><code><span class="c">cd</span> "/Users/khorne/Desktop/Paginas automa/sistema-aro"
+<span class="c">export</span> PATH="$HOME/Library/Application Support/Herd/bin/":$PATH
+php artisan tinker</code></pre>
+
+      <h3>Producción — Railway SSH + Tinker</h3>
+      <p>Nunca se edita la base de producción directo por SQL salvo emergencia real. La forma normal es entrar al contenedor vía SSH y usar Tinker igual que en local:</p>
+      <pre><code>railway ssh --service sistema-aro-web -- "php artisan tinker --execute='...'"</code></pre>
+
+      <h3>Cambiar la ESTRUCTURA — siempre por migración</h3>
+      <p>Cuando se necesita una columna o tabla nueva, la forma correcta en Laravel <strong>nunca</strong> es editarla a mano — es crear una migración, que queda como historial versionado en git y se aplica sola en producción (<code>php artisan migrate --force</code> corre automáticamente en cada deploy, dentro del <code>startCommand</code> de <code>railway.json</code>).</p>
+      <pre><code>php artisan make:migration add_algo_a_contacts_table --table=contacts
+php artisan migrate</code></pre>
+
+      <div class="callout danger">
+        <strong>Advertencia importante:</strong> si alguna vez se modifica la estructura de una tabla directamente por SQL (sin crear una migración), esa base de datos queda <em>desincronizada</em> de lo que el código espera, y ese cambio no se replica en otro entorno. Regla general: <strong>estructura → migración. Datos → Tinker o SQL directo, sin problema.</strong>
+      </div>
+    </section>
+
+    <section id="entorno-local">
+      <h2>Levantar el entorno local, paso a paso</h2>
+      <div class="step-mini"><div class="n">1</div><div class="b"><p><strong>Herd</strong> corre PHP automáticamente en segundo plano (ícono en la barra de menús). Si no está abierto, ábrelo desde Aplicaciones.</p></div></div>
+      <div class="step-mini"><div class="n">2</div><div class="b"><p><strong>MySQL</strong> (Homebrew, standalone) debe estar corriendo — sin esto, la app no puede conectar a la base de datos.</p></div></div>
+      <div class="step-mini"><div class="n">3</div><div class="b"><p>Abre <code>http://sistema-aro.test</code> en el navegador. Chatwoot local solo hace falta si se va a probar la Bandeja de Mensajes con datos reales — para el resto del sistema no se necesita.</p></div></div>
+    </section>
+
+    <section id="despliegue">
+      <h2>Despliegue a producción (Railway)</h2>
+      <p class="section-sub">El sistema ya no vive solo en la Mac de desarrollo — está publicado y accesible desde cualquier lugar.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Servicio</th><th>Qué es</th><th>Estado</th></tr>
+          <tr><td><code>sistema-aro-web</code></td><td>La app Laravel, con volumen persistente para fotos de perfil y logos</td><td><span class="pill ready">En línea</span></td></tr>
+          <tr><td><code>sistema-aro-db</code></td><td>Base de datos MySQL de producción</td><td><span class="pill ready">En línea</span></td></tr>
+          <tr><td><code>chatwoot-web</code> / <code>chatwoot-db</code> / <code>chatwoot-redis</code></td><td>Infraestructura de Chatwoot</td><td><span class="pill pending">Pausados</span></td></tr>
+        </table>
+      </div>
+      <h3>Cómo se despliega un cambio</h3>
+      <pre><code>git push origin main
+railway up --service sistema-aro-web --detach</code></pre>
+      <p>El <code>startCommand</code> de <code>railway.json</code> corre <code>migrate --force</code>, <code>storage:link</code>, <code>config:cache</code> y <code>route:cache</code> automáticamente antes de levantar el servidor — no hace falta hacer nada de eso a mano.</p>
+      <div class="callout warn">
+        <strong>Plan gratuito de Railway:</strong> tiene un límite de cantidad de servicios que ya se topó dos veces (al intentar agregar <code>chatwoot-sidekiq</code> y un servicio de cron real). Por ahora el reenvío de mensajes recurrentes se resuelve con <code>CheckRecurringMessages</code>, un middleware que revisa (con throttle de 1 hora por equipo) si hay algo pendiente en cada carga de página, en vez de un cron real.
+      </div>
+    </section>
+
+    <section id="comandos">
+      <h2>Comandos de referencia rápida</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Qué quiero hacer</th><th>Comando</th></tr>
+          <tr><td>Ver todas las rutas de la app</td><td><code>php artisan route:list</code></td></tr>
+          <tr><td>Aplicar migraciones pendientes (local)</td><td><code>php artisan migrate</code></td></tr>
+          <tr><td>Abrir consola interactiva (Tinker, local)</td><td><code>php artisan tinker</code></td></tr>
+          <tr><td>Ver logs de errores de Laravel (local)</td><td><code>tail -f storage/logs/laravel.log</code></td></tr>
+          <tr><td>Ver estado de los servicios en Railway</td><td><code>railway status</code></td></tr>
+          <tr><td>Ver logs de producción</td><td><code>railway logs --service sistema-aro-web</code></td></tr>
+          <tr><td>Entrar por SSH al contenedor de producción</td><td><code>railway ssh --service sistema-aro-web</code></td></tr>
+          <tr><td>Ver/editar variables de entorno de producción</td><td><code>railway variables --service sistema-aro-web</code></td></tr>
+          <tr><td>Revisar dependencias con vulnerabilidades conocidas</td><td><code>composer audit</code></td></tr>
+        </table>
+      </div>
+      <p style="margin-top:4px; font-size:13px; color:var(--text-muted);">Todos los comandos locales de <code>php artisan</code> requieren primero: <code>export PATH="$HOME/Library/Application Support/Herd/bin/":$PATH</code> en esa terminal.</p>
+    </section>
+
+    <section id="pendientes">
+      <h2>Pendientes</h2>
+
+      <h3>Bloquean vender a clientes nuevos reales</h3>
+      <div class="card"><h4>Chatwoot pausado, sin canales conectados</h4><p>Falta reactivar los servicios en Railway, agregar el worker de Sidekiq, y conectar al menos WhatsApp (vía Embedded Signup) por cada cliente nuevo. Instagram/Messenger requieren además pasar la revisión de acceso avanzado de Meta, con riesgo real de rechazo documentado para instalaciones self-hosted.</p></div>
+      <div class="card"><h4>Envío real de WhatsApp desde plantillas</h4><p><code>WhatsAppMessageService</code> sigue simulado — hay que construir el envío real vía la API de Chatwoot una vez que un canal esté conectado.</p></div>
+      <div class="card"><h4>Stripe en modo test</h4><p>Hay que activar la cuenta de Stripe en modo real (datos fiscales/bancarios) antes de poder cobrar dinero de verdad.</p></div>
+      <div class="card"><h4>Correos no se envían de verdad</h4><p><code>MAIL_MAILER=log</code> — bienvenida, invitaciones y recuperación de contraseña no llegan a ningún correo real todavía, ni en producción.</p></div>
+
+      <h3>No bloquean seguir operando el piloto, pero son deuda técnica real</h3>
+      <div class="card"><h4>No hay worker de colas real</h4><p>Los Empleados Digitales y el envío de mensajes automáticos corren de forma síncrona (<code>dispatchSync</code>). Bajo más carga real, una llamada lenta a Claude bloquearía la pantalla del usuario hasta terminar.</p></div>
+      <div class="card"><h4>No hay pruebas automatizadas</h4><p>Pest está instalado pero no se ha escrito ningún test. Todo lo verificado hasta hoy se probó manualmente (incluyendo el aislamiento entre empresas y los flujos de seguridad).</p></div>
+      <div class="card"><h4>Sin cron real en Railway</h4><p>Bloqueado por el límite del plan gratuito. El comando <code>messages:dispatch-recurring</code> ya existe y está listo para programarse en cuanto se resuelva.</p></div>
+      <div class="card"><h4>Sin monitoreo de errores</h4><p>No hay ninguna herramienta (tipo Sentry) avisando de fallas en producción — hoy depende de revisar <code>railway logs</code> manualmente.</p></div>
+      <div class="card"><h4>Sin respaldos automáticos de base de datos</h4><p>Cualquier respaldo hoy es manual.</p></div>
+      <div class="card"><h4>CSP sin restringir script-src</h4><p>Documentado en la sección de Seguridad — pendiente de una pasada de pruebas en navegador real antes de endurecerla más.</p></div>
+    </section>
+
+    <section id="mejoras">
+      <h2>Oportunidades de mejora</h2>
+      <ul>
+        <li><strong>Worker de colas + Supervisor</strong> en producción, para que los Empleados Digitales y el envío de mensajes no bloqueen la interfaz.</li>
+        <li><strong>Pruebas automatizadas con Pest</strong>, empezando por el aislamiento entre empresas (el riesgo más caro si algún día falla).</li>
+        <li><strong>Monitoreo de errores</strong> (por ejemplo Sentry) antes de tener más clientes reales pagando.</li>
+        <li><strong>Respaldos automáticos programados</strong> de la base de datos de producción.</li>
+        <li><strong>Ambiente de "staging"</strong> (una copia de prueba) antes de aplicar cambios grandes en producción.</li>
+        <li><strong>Revisar el aislamiento de Chatwoot</strong> con más de un cliente real, una vez que haya más de una empresa con canales conectados.</li>
+        <li><strong>Plantillas de propuestas reutilizables</strong>, una vez que haya suficientes propuestas reales para saber qué vale la pena reutilizar.</li>
+        <li><strong>Hacer obligatorio el 2FA o las llaves de acceso</strong> para todos los owners de empresa, no solo para el admin de la plataforma.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Sistema ARO · Documentación técnica interna · Última actualización: 24 de agosto de 2026.
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

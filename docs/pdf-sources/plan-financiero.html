@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Plan Financiero ARO</title>
+<style>
+  :root {
+    --bg: #FFFFFF; --bg-alt: #FAFAFA; --surface: #FFFFFF;
+    --border-subtle: #ECECF0; --border-default: #E4E4E7;
+    --text-primary: #0A0A0A; --text-secondary: #3F3F46; --text-muted: #71717A;
+    --accent: #5E6AD2; --accent-hover: #4F5BCC;
+    --accent-subtle: rgba(94,106,210,0.08); --accent-ring: rgba(94,106,210,0.18);
+    --success: #0D9668; --success-subtle: rgba(13,150,104,0.08);
+    --warning: #B45309; --warning-subtle: rgba(245,158,11,0.1);
+    --danger: #DC2626; --danger-subtle: rgba(220,38,38,0.08);
+    --code-bg: #F4F4F6; --code-border: #E4E4E7;
+    --grid-line: #E4E4E7;
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text-secondary); line-height: 1.65; -webkit-font-smoothing: antialiased; font-size: 15.5px; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 48px 32px 120px; }
+
+  header.hero { margin-bottom: 48px; }
+  .eyebrow-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-subtle); padding: 5px 12px; border-radius: 20px; margin-bottom: 20px; }
+  h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--text-primary); text-wrap: balance; margin-bottom: 14px; }
+  .lead { font-size: 16.5px; color: var(--text-secondary); max-width: 66ch; }
+
+  section { margin-bottom: 52px; }
+  section h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); margin-bottom: 6px; }
+  section > .section-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; max-width: 66ch; }
+  h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 20px 0 8px; }
+  p { max-width: 68ch; margin-bottom: 12px; font-size: 14.5px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-primary); font-weight: 600; }
+  code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); border: 1px solid var(--code-border); padding: 1px 6px; border-radius: 5px; color: var(--text-primary); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); }
+  th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr.total td { font-weight: 700; color: var(--text-primary); border-top: 1.5px solid var(--border-default); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0 28px; }
+  .stat { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface); padding: 18px 20px; }
+  .stat .label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; }
+  .stat .value { font-size: 26px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .value.accent { color: var(--accent); }
+  .stat .sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-subtle); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+  .callout.warn { border-left-color: var(--warning); background: var(--warning-subtle); }
+  .callout strong { color: var(--text-primary); }
+
+  .chart-card { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface); padding: 24px 24px 16px; margin: 16px 0 24px; }
+  .chart-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .chart-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+  .chart-svg-wrap { overflow-x: auto; }
+  .bar-value { font-family: var(--font-mono); font-size: 11.5px; fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .bar-label { font-family: var(--font-mono); font-size: 11px; fill: var(--text-muted); }
+  .grid-line { stroke: var(--grid-line); stroke-width: 1; }
+  .bar-rect { fill: var(--accent); }
+
+  footer { border-top: 1px solid var(--border-subtle); padding-top: 20px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+
+  @media print {
+    .wrap { max-width: 100%; padding: 0 12px 40px; }
+    
+    .chart-card, table, .stat-row, .callout { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow-badge">Plan de costos e ingresos</span>
+    <h1>Plan Financiero ARO</h1>
+    <p class="lead">
+      Cuánto cuesta operar Sistema ARO en producción, cuánto queda por cliente después de comisiones, y qué tan rápido se vuelve rentable el paquete completo ($2,999 MXN/mes o $29,990 MXN/año).
+    </p>
+  </header>
+
+  <section id="supuestos">
+    <h2>Supuestos usados en este cálculo</h2>
+    <p class="section-sub">Todo lo que sigue depende de estos cuatro números. Si cambian, los resultados cambian con ellos.</p>
+    <table>
+      <tr><th>Supuesto</th><th class="num">Valor usado</th></tr>
+      <tr><td>Tipo de cambio</td><td class="num">$18.50 MXN por USD</td></tr>
+      <tr><td>Comisión de Stripe (tarjeta nacional)</td><td class="num">3.6% + $3 MXN por cobro</td></tr>
+      <tr><td>Costo de IA (Anthropic) por cliente activo</td><td class="num">~$1.50 USD/mes (uso moderado)</td></tr>
+      <tr><td>Mezcla de clientes en el escenario principal</td><td class="num">100% plan mensual (el más caro en comisiones — escenario conservador)</td></tr>
+    </table>
+    <div class="callout warn">
+      <strong>Esto es un piso, no la ganancia real de tu bolsillo.</strong> Solo cubre infraestructura y comisiones de pago. No incluye tu tiempo, ventas, soporte a clientes, marketing para conseguirlos, ni impuestos — eso se resta aparte.
+    </div>
+  </section>
+
+  <section id="costo-cliente">
+    <h2>Lo que deja cada cliente, después de comisiones</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Concepto</th><th class="num">Plan mensual ($2,999)</th><th class="num">Plan anual ($29,990 → /mes)</th></tr>
+        <tr><td>Precio cobrado</td><td class="num">$2,999.00</td><td class="num">$2,499.17</td></tr>
+        <tr><td>Comisión Stripe</td><td class="num">–$110.96</td><td class="num">–$90.22</td></tr>
+        <tr><td>Costo de IA estimado</td><td class="num">–$27.75</td><td class="num">–$27.75</td></tr>
+        <tr class="total"><td>Neto por cliente / mes</td><td class="num">$2,860.29</td><td class="num">$2,381.20</td></tr>
+      </table>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted);">El plan anual se ve más bajo aquí porque ya trae 2 meses de descuento incluidos — pero paga comisión de Stripe solo una vez al año en vez de doce.</p>
+  </section>
+
+  <section id="costo-fijo">
+    <h2>Costo fijo de tener la plataforma prendida</h2>
+    <p class="section-sub">Esto se paga exista o no un solo cliente, y crece en 3 escalones según cuántos tengas.</p>
+    <table>
+      <tr><th>Etapa</th><th>Cuándo aplica</th><th class="num">Costo mensual</th></tr>
+      <tr><td>Etapa 1</td><td>Hasta ~15 clientes — servidores básicos</td><td class="num">$689 MXN</td></tr>
+      <tr><td>Etapa 2</td><td>16–50 clientes — servidores más grandes + correo de pago</td><td class="num">$1,536 MXN</td></tr>
+      <tr><td>Etapa 3</td><td>50+ clientes — servidores robustos + monitoreo</td><td class="num">$3,238 MXN</td></tr>
+    </table>
+  </section>
+
+  <section id="escenarios">
+    <h2>Escenarios de rentabilidad</h2>
+    <p class="section-sub">Ganancia neta mensual (ya con comisiones, IA e infraestructura descontados) según cuántos clientes tengas pagando el plan mensual.</p>
+
+    <div class="chart-card">
+      <div class="chart-title">Ganancia neta mensual por número de clientes</div>
+      <div class="chart-sub">MXN / mes · escenario conservador (100% plan mensual)</div>
+      <div class="chart-svg-wrap">
+        <svg viewBox="0 0 640 260" width="100%" style="min-width:560px; display:block;" role="img" aria-label="Gráfica de barras: ganancia neta mensual de $2,171 con 1 cliente hasta $282,791 con 100 clientes">
+          <line x1="60" y1="20" x2="620" y2="20" class="grid-line" />
+          <line x1="60" y1="210" x2="620" y2="210" class="grid-line" />
+          <rect x="60" y="204" width="60" class="bar-rect" height="6" rx="3"/>
+          <text x="90" y="196" text-anchor="middle" class="bar-value">$2,171</text>
+          <text x="90" y="228" text-anchor="middle" class="bar-label">1</text>
+          <rect x="150" y="171" width="60" class="bar-rect" height="39" rx="3"/>
+          <text x="180" y="163" text-anchor="middle" class="bar-value">$13,612</text>
+          <text x="180" y="228" text-anchor="middle" class="bar-label">5</text>
+          <rect x="240" y="130" width="60" class="bar-rect" height="80" rx="3"/>
+          <text x="270" y="122" text-anchor="middle" class="bar-value">$27,914</text>
+          <text x="270" y="228" text-anchor="middle" class="bar-label">10</text>
+          <rect x="330" y="90" width="60" class="bar-rect" height="120" rx="3"/>
+          <text x="360" y="82" text-anchor="middle" class="bar-value">$69,971</text>
+          <text x="360" y="228" text-anchor="middle" class="bar-label">25</text>
+          <rect x="420" y="55" width="60" class="bar-rect" height="155" rx="3"/>
+          <text x="450" y="47" text-anchor="middle" class="bar-value">$141,479</text>
+          <text x="450" y="228" text-anchor="middle" class="bar-label">50</text>
+          <rect x="510" y="30" width="60" class="bar-rect" height="180" rx="3"/>
+          <text x="540" y="22" text-anchor="middle" class="bar-value">$282,791</text>
+          <text x="540" y="228" text-anchor="middle" class="bar-label">100</text>
+          <text x="30" y="215" class="bar-label" text-anchor="end">$0</text>
+        </svg>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Eje horizontal: número de clientes pagando el plan mensual. Alturas no lineales, ajustadas para legibilidad — los valores exactos están en las etiquetas.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Clientes</th><th class="num">Ingreso</th><th class="num">Comisiones + IA</th><th class="num">Infraestructura</th><th class="num">Ganancia neta</th><th class="num">Margen</th></tr>
+        <tr><td>1</td><td class="num">$2,999</td><td class="num">–$139</td><td class="num">–$689</td><td class="num">$2,171</td><td class="num">72%</td></tr>
+        <tr><td>5</td><td class="num">$14,995</td><td class="num">–$694</td><td class="num">–$689</td><td class="num">$13,612</td><td class="num">91%</td></tr>
+        <tr><td>10</td><td class="num">$29,990</td><td class="num">–$1,387</td><td class="num">–$689</td><td class="num">$27,914</td><td class="num">93%</td></tr>
+        <tr><td>25</td><td class="num">$74,975</td><td class="num">–$3,468</td><td class="num">–$1,536</td><td class="num">$69,971</td><td class="num">93%</td></tr>
+        <tr><td>50</td><td class="num">$149,950</td><td class="num">–$6,936</td><td class="num">–$1,536</td><td class="num">$141,479</td><td class="num">94%</td></tr>
+        <tr><td>100</td><td class="num">$299,900</td><td class="num">–$13,871</td><td class="num">–$3,238</td><td class="num">$282,791</td><td class="num">94%</td></tr>
+      </table>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="label">Punto de equilibrio</div>
+        <div class="value accent">&lt; 1 cliente</div>
+        <div class="sub">El primer cliente ya cubre la infraestructura del mes</div>
+      </div>
+      <div class="stat">
+        <div class="label">Margen a 10 clientes</div>
+        <div class="value">93%</div>
+        <div class="sub">De cada $100 que entran, $93 quedan libres</div>
+      </div>
+      <div class="stat">
+        <div class="label">Costo de IA a 100 clientes</div>
+        <div class="value">$2,775 <span style="font-size:14px;font-weight:600;">MXN/mes</span></div>
+        <div class="sub">Menos del 1% del ingreso total</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="inversion">
+    <h2>Inversión para arrancar</h2>
+    <p class="section-sub">Lo que se paga antes de tener el primer cliente pagando.</p>
+    <table>
+      <tr><th>Concepto</th><th class="num">Costo</th></tr>
+      <tr><td>Dominio (primer año)</td><td class="num">$278 MXN</td></tr>
+      <tr><td>Crédito inicial prepagado en Anthropic</td><td class="num">$370 MXN</td></tr>
+      <tr><td>Primer mes de infraestructura, sin clientes aún</td><td class="num">$689 MXN</td></tr>
+      <tr class="total"><td>Total para arrancar</td><td class="num">$1,337 MXN (~$72 USD)</td></tr>
+    </table>
+    <div class="callout">
+      <strong>La barrera de entrada es baja.</strong> Con un solo cliente pagando el plan mensual ($2,999 MXN), recuperas la inversión de arranque en menos de un mes.
+    </div>
+  </section>
+
+  <section id="no-incluye">
+    <h2>Lo que este plan no cubre</h2>
+    <p>Para que la lectura de "ganancia neta" no se malinterprete como dinero disponible para gastar:</p>
+    <ul style="margin: 10px 0 0 20px; max-width: 66ch;">
+      <li style="margin-bottom:8px; font-size:14.5px;">Tu tiempo (o el de alguien más) dando soporte, vendiendo, o dando seguimiento a clientes.</li>
+      <li style="margin-bottom:8px; font-size:14.5px;">Costo de conseguir cada cliente (publicidad, comisiones de venta, el tiempo del diagnóstico gratuito).</li>
+      <li style="margin-bottom:8px; font-size:14.5px;">Impuestos sobre el ingreso del negocio.</li>
+      <li style="margin-bottom:0; font-size:14.5px;">El trabajo de haber construido el sistema — ya invertido, no es un costo recurrente.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Sistema ARO · Plan financiero · Estimación basada en supuestos de agosto de 2026, ajustar si cambian tipo de cambio o tarifas de Stripe/Anthropic.
+  </footer>
+</div>
+
+</body>
+</html>
