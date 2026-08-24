@@ -21,9 +21,9 @@
                             <p class="mt-1 text-sm text-emerald-700">
                                 {{ __('Comparte esta contraseña con la persona por un canal seguro (WhatsApp, en persona). No se volverá a mostrar.') }}
                             </p>
-                            <div class="mt-3 flex items-center gap-2">
-                                <code x-data x-ref="generatedPassword" class="block flex-1 rounded-md bg-white border border-emerald-200 px-3 py-2 font-mono text-sm text-slate-900">{{ $generatedPassword }}</code>
-                                <x-secondary-button type="button" x-data x-on:click="navigator.clipboard.writeText($refs.generatedPassword.textContent.trim())">
+                            <div class="mt-3 flex items-center gap-2" x-data>
+                                <code x-ref="generatedPassword" class="block flex-1 rounded-md bg-white border border-emerald-200 px-3 py-2 font-mono text-sm text-slate-900">{{ $generatedPassword }}</code>
+                                <x-secondary-button type="button" x-on:click="navigator.clipboard.writeText($refs.generatedPassword.textContent.trim())">
                                     {{ __('Copiar') }}
                                 </x-secondary-button>
                             </div>
