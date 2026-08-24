@@ -2,13 +2,17 @@
 
 namespace App\Livewire\Teams;
 
+use App\Mail\WelcomeNewAccount;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Laravel\Jetstream\Jetstream;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Throwable;
 
 class CreateUserForm extends Component
 {
@@ -25,6 +29,8 @@ class CreateUserForm extends Component
     public ?string $generatedPassword = null;
 
     public ?string $createdUserName = null;
+
+    public bool $emailSent = false;
 
     public function mount(Team $team): void
     {
@@ -59,14 +65,31 @@ class CreateUserForm extends Component
 
         $this->createdUserName = $user->name;
         $this->generatedPassword = $password;
+        $this->emailSent = $this->sendWelcomeEmail($user, $password);
 
         $this->reset(['name', 'email']);
         $this->role = Jetstream::$roles[0]->key ?? null;
     }
 
+    protected function sendWelcomeEmail(User $user, string $password): bool
+    {
+        try {
+            Mail::to($user)->send(new WelcomeNewAccount($user, $password));
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('No se pudo enviar el correo de bienvenida.', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
     public function dismiss(): void
     {
-        $this->reset(['generatedPassword', 'createdUserName']);
+        $this->reset(['generatedPassword', 'createdUserName', 'emailSent']);
     }
 
     public function render()

@@ -19,7 +19,11 @@
                                 {{ __('Cuenta creada para :name.', ['name' => $createdUserName]) }}
                             </p>
                             <p class="mt-1 text-sm text-emerald-700">
-                                {{ __('Comparte esta contraseña con la persona por un canal seguro (WhatsApp, en persona). No se volverá a mostrar.') }}
+                                @if ($emailSent)
+                                    {{ __('Le mandamos un correo con estos datos y el manual de uso. Aun así, guarda esta contraseña por si acaso — no se volverá a mostrar.') }}
+                                @else
+                                    {{ __('No se pudo mandar el correo automático todavía (el remitente de prueba solo llega a tu propio correo). Comparte esta contraseña con la persona por un canal seguro (WhatsApp, en persona). No se volverá a mostrar.') }}
+                                @endif
                             </p>
                             <div class="mt-3 flex items-center gap-2" x-data>
                                 <code x-ref="generatedPassword" class="block flex-1 rounded-md bg-white border border-emerald-200 px-3 py-2 font-mono text-sm text-slate-900">{{ $generatedPassword }}</code>
