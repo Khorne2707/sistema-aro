@@ -11,6 +11,7 @@ use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
 use App\Livewire\Crm\Contacts;
 use App\Livewire\Crm\Deals;
+use App\Livewire\Crm\DigitalEmployees;
 use App\Livewire\Crm\Inbox;
 use App\Livewire\Crm\MessageTemplates;
 use App\Livewire\Crm\ProposalShow;
@@ -62,6 +63,7 @@ Route::middleware([
 
             Route::get('/mensajes', Inbox::class)->name('inbox.index');
             Route::get('/mensajes-automaticos', MessageTemplates::class)->name('message-templates.index');
+            Route::get('/empleados-digitales', DigitalEmployees::class)->name('digital-employees.index');
 
             Route::get('/reportes', Reports::class)->name('reports.index');
             Route::get('/reportes/pdf', [ReportPdfController::class, 'show'])->name('reports.pdf');
