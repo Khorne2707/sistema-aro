@@ -29,10 +29,22 @@ producto/negocio; este archivo es la referencia técnica rápida.
   corre `migrate --force`, `storage:link`, `config:cache`, `route:cache` — no hace falta
   hacerlo a mano.
 - Chatwoot (mensajería unificada) corre como servicios separados en Railway
-  (`chatwoot-web`/`chatwoot-db`/`chatwoot-redis`), **actualmente pausados/offline** —
-  bloqueados por el límite de servicios del plan gratuito de Railway al intentar agregar
-  el worker de Sidekiq. El código que los consume (`ChatwootService`,
-  `ChatwootWebhookController`) ya está listo y probado con datos simulados.
+  (`chatwoot-web`/`chatwoot-db`/`chatwoot-redis`/`chatwoot-sidekiq`) — **reactivados el 26 de
+  agosto de 2026**, tras pasar Railway a plan de pago. Estuvieron offline desde el 20 de
+  agosto por el límite de servicios del plan gratuito al intentar agregar el worker de
+  Sidekiq; los volúmenes (`chatwoot-web-volume`, `chatwoot-db-volume`) nunca se borraron, así
+  que no se perdió nada al reactivar. Los 4 servicios corren de la imagen
+  `chatwoot/chatwoot:latest`; `chatwoot-sidekiq` es el mismo Docker image que `chatwoot-web`
+  pero con `startCommand` distinto (`bundle exec sidekiq -C config/sidekiq.yml`, seteado vía
+  `railway api` → mutación `serviceInstanceUpdate`, ya que la CLI no expone esa opción
+  directamente) y variables referenciadas desde `chatwoot-web` (`${{chatwoot-web.VAR}}`) en
+  vez de copiadas a mano — si `chatwoot-web` rota una credencial, `chatwoot-sidekiq` la sigue
+  automáticamente. El código que los consume (`ChatwootService`, `ChatwootWebhookController`)
+  ya estaba listo y probado con datos simulados desde antes de la pausa.
+  Para reactivar un servicio de Railway completamente caído (todos sus deployments
+  `REMOVED`, no solo "offline"): `railway redeploy --service <nombre> --from-source -y` — el
+  `redeploy` normal falla con "No deployment found" si no hay un deployment previo vivo del
+  cual partir.
 
 ## Decisiones de arquitectura que no son obvias leyendo el código
 
@@ -238,9 +250,10 @@ Verificado con ambos casos por separado antes de desplegar.
 
 ## Pendientes reales (no inventes que ya están resueltos)
 
-- Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup
-  con Coexistencia, viable en México) e Instagram/Messenger (riesgo de rechazo en
-  revisión de Meta para self-hosted, documentado en `documentacion/`).
+- Chatwoot ya reactivado (ver sección de arriba) — falta conectar los canales de verdad
+  desde el propio dashboard de Chatwoot: WhatsApp (Embedded Signup con Coexistencia, viable
+  en México) e Instagram/Messenger (riesgo de rechazo en revisión de Meta para self-hosted,
+  documentado en `documentacion/`).
 - Envío real de WhatsApp desde plantillas — sigue simulado, depende de lo anterior.
 - Stripe en modo test — falta activar cuenta real antes de cobrar de verdad.
 - Correo real conectado (Resend) pero limitado al remitente de pruebas hasta que se
