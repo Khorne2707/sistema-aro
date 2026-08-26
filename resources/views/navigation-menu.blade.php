@@ -108,6 +108,12 @@
                                         {{ __('Configuración de la Empresa') }}
                                     </x-dropdown-link>
 
+                                    @can('update', Auth::user()->currentTeam)
+                                        <x-dropdown-link href="{{ route('crm.meta-ads.index') }}">
+                                            {{ __('Meta Ads (Lead Ads)') }}
+                                        </x-dropdown-link>
+                                    @endcan
+
                                     @can('create', Laravel\Jetstream\Jetstream::newTeamModel())
                                         <x-dropdown-link href="{{ route('teams.create') }}">
                                             {{ __('Crear Nueva Empresa') }}
@@ -306,6 +312,12 @@
                     <x-responsive-nav-link href="{{ route('teams.show', Auth::user()->currentTeam->id) }}" :active="request()->routeIs('teams.show')">
                         {{ __('Configuración de la Empresa') }}
                     </x-responsive-nav-link>
+
+                    @can('update', Auth::user()->currentTeam)
+                        <x-responsive-nav-link href="{{ route('crm.meta-ads.index') }}" :active="request()->routeIs('crm.meta-ads.*')">
+                            {{ __('Meta Ads (Lead Ads)') }}
+                        </x-responsive-nav-link>
+                    @endcan
 
                     @can('create', Laravel\Jetstream\Jetstream::newTeamModel())
                         <x-responsive-nav-link href="{{ route('teams.create') }}" :active="request()->routeIs('teams.create')">

@@ -50,4 +50,9 @@ return [
         'webhook_secret' => env('CHATWOOT_WEBHOOK_SECRET'),
     ],
 
+    'meta' => [
+        'app_secret' => env('META_APP_SECRET'),
+        'verify_token' => env('META_WEBHOOK_VERIFY_TOKEN'),
+    ],
+
 ];

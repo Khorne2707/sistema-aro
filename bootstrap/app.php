@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: [
             'stripe/webhook',
             'webhooks/chatwoot/*',
+            'webhooks/meta-leads',
         ]);
 
         // Railway (y la mayoría de plataformas en la nube) terminan HTTPS en su

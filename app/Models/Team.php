@@ -28,6 +28,9 @@ class Team extends JetstreamTeam
         'name',
         'personal_team',
         'logo_path',
+        'meta_page_id',
+        'meta_page_name',
+        'meta_page_access_token',
     ];
 
     /**
@@ -50,6 +53,7 @@ class Team extends JetstreamTeam
     {
         return [
             'personal_team' => 'boolean',
+            'meta_page_access_token' => 'encrypted',
         ];
     }
 

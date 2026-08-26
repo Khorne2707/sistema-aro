@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ChatwootWebhookController;
+use App\Http\Controllers\MetaLeadsWebhookController;
 use App\Http\Controllers\ProposalPdfController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
@@ -14,6 +15,7 @@ use App\Livewire\Crm\Deals;
 use App\Livewire\Crm\DigitalEmployees;
 use App\Livewire\Crm\Inbox;
 use App\Livewire\Crm\MessageTemplates;
+use App\Livewire\Crm\MetaAdsSettings;
 use App\Livewire\Crm\ProposalShow;
 use App\Livewire\Crm\Proposals;
 use App\Livewire\Crm\Reports;
@@ -29,6 +31,11 @@ Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])->nam
 Route::post('/webhooks/chatwoot/{team}', [ChatwootWebhookController::class, 'handle'])
     ->middleware('throttle:120,1')
     ->name('chatwoot.webhook');
+
+Route::get('/webhooks/meta-leads', [MetaLeadsWebhookController::class, 'verify'])->name('meta-leads.verify');
+Route::post('/webhooks/meta-leads', [MetaLeadsWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1')
+    ->name('meta-leads.webhook');
 
 Route::middleware([
     'auth:sanctum',
@@ -64,6 +71,7 @@ Route::middleware([
             Route::get('/mensajes', Inbox::class)->name('inbox.index');
             Route::get('/mensajes-automaticos', MessageTemplates::class)->name('message-templates.index');
             Route::get('/empleados-digitales', DigitalEmployees::class)->name('digital-employees.index');
+            Route::get('/meta-ads', MetaAdsSettings::class)->name('meta-ads.index');
 
             Route::get('/reportes', Reports::class)->name('reports.index');
             Route::get('/reportes/pdf', [ReportPdfController::class, 'show'])->name('reports.pdf');

@@ -122,6 +122,39 @@ producto/negocio; este archivo es la referencia técnica rápida.
   `storage/logs/laravel.log` para el motivo exacto del rechazo — no asumas que un
   `emailSent = false` es un bug del código antes de mirar el log.
 
+## Meta Ads (Lead Ads) — conectado el 26 de agosto de 2026
+
+Cuando alguien llena un formulario instantáneo de un anuncio de Facebook/Instagram, Meta
+manda un webhook global (no por team — Meta solo permite un callback URL por App) a
+`POST /webhooks/meta-leads` (`App\Http\Controllers\MetaLeadsWebhookController`, mismo
+patrón que `ChatwootWebhookController`). El controller identifica el `Team` dueño del lead
+por `meta_page_id` (columna en `teams`, viene del ID de Página de Facebook que cada team
+conecta en `/crm/meta-ads`), llama al Graph API con el `meta_page_access_token` del team
+(columna cifrada, cast `encrypted` en `Team`) para traer los datos completos del lead, y
+crea el `Contact` (dispara `ContactCreated` normalmente — SIN `withoutEvents`, a propósito:
+a diferencia de un contacto que ya escribió por Chatwoot, un lead de Meta Ads sí debe
+disparar las plantillas de bienvenida `contact_created`) + un `Deal` en la primera etapa del
+pipeline del team + una `Activity` tipo nota con cualquier pregunta extra del formulario
+(presupuesto, zona de interés, etc.).
+
+- Seguridad: la verificación GET del webhook usa `META_WEBHOOK_VERIFY_TOKEN` (inventado por
+  nosotros, ya generado y en `.env`/Railway); el POST real se valida con
+  `X-Hub-Signature-256` (HMAC-SHA256 contra `META_APP_SECRET`) — sin firma válida, 403.
+  La ruta está excluida de CSRF en `bootstrap/app.php` (`preventRequestForgery except`),
+  igual que Chatwoot/Stripe.
+- **Nada de esto funciona todavía en producción** porque `META_APP_SECRET` está vacío — la
+  App de Meta for Developers todavía no existe. Falta que Jonathan: (1) cree la App en
+  developers.facebook.com, tipo "Negocios"; (2) agregue el producto Webhooks con la URL y
+  el verify token que muestra `/crm/meta-ads`; (3) suscriba el campo `leadgen`; (4) genere
+  un Page Access Token con permiso `leads_retrieval` para su propia Página y lo pegue en
+  `/crm/meta-ads` junto con el ID de Página; (5) copie el App Secret real a
+  `META_APP_SECRET` en `.env` y en Railway (`railway variables --service sistema-aro-web`).
+  Mientras la App esté en modo desarrollo, Jonathan (como admin de su propia Página) puede
+  probar sin pasar por revisión de Meta — la revisión (`leads_retrieval` para terceros) solo
+  hace falta antes de vender esto a otras empresas.
+- No hace falta ningún dominio nuevo para esto (a diferencia de Resend) — el callback URL
+  usa el dominio que ya tiene la app en Railway.
+
 ## Pendientes reales (no inventes que ya están resueltos)
 
 - Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup
@@ -131,6 +164,8 @@ producto/negocio; este archivo es la referencia técnica rápida.
 - Stripe en modo test — falta activar cuenta real antes de cobrar de verdad.
 - Correo real conectado (Resend) pero limitado al remitente de pruebas hasta que se
   verifique un dominio propio — ver sección de arriba.
+- Meta Ads (Lead Ads) conectado en código pero inactivo hasta que exista la App de Meta y
+  se le pegue `META_APP_SECRET` real — ver sección de arriba.
 - Sin queue worker real, sin pruebas automatizadas (Pest instalado, sin usar), sin cron
   real en Railway (bloqueado por el plan gratuito — hay un middleware
   `CheckRecurringMessages` como workaround), sin monitoreo de errores, sin respaldos
