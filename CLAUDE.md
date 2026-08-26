@@ -224,6 +224,18 @@ Y el botón/link en el Blade correspondiente (`@can('manage', ...)`, para que un
 ni siquiera vea el botón que le daría 403) — si agregas una acción nueva a cualquiera de
 estas pantallas, replica ambas capas o quedará un botón visible que truena al usarlo.
 
+**`TeamPolicy::create()` ya NO regresa `true` a secas** (era el default de Jetstream: cualquier
+usuario logueado podía autoservirse una empresa nueva desde "Crear Nueva Empresa" en el
+dropdown de equipo). Ahora solo el administrador de la plataforma puede crear empresas — pero
+el chequeo mira `Auth::user()?->is_admin` (quien de verdad dispara la request), NO el `$user`
+que recibe el método como parámetro. Motivo: `App\Actions\Jetstream\CreateTeam::create()` —
+usado tanto por el "Crear Nueva Empresa" de autoservicio como por
+`App\Livewire\Admin\CreateCompany` (la pantalla en la que Jonathan da de alta clientes) —
+llama `Gate::forUser($owner)->authorize('create', ...)` con `$owner` siendo el usuario NUEVO
+recién creado para el cliente, no Jonathan. Si el policy hubiera evaluado `$user->is_admin`,
+Jonathan jamás habría podido dar de alta una empresa nueva (el owner nuevo nunca es admin).
+Verificado con ambos casos por separado antes de desplegar.
+
 ## Pendientes reales (no inventes que ya están resueltos)
 
 - Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup

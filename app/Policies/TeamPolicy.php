@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Support\Facades\Auth;
 
 class TeamPolicy
 {
@@ -27,11 +28,15 @@ class TeamPolicy
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can create models. Ojo: no evalúa $user (el
+     * dueño de la empresa nueva, cuando esto lo dispara App\Livewire\Admin\CreateCompany
+     * vía Gate::forUser($owner)) sino a quien de verdad está haciendo la acción — solo el
+     * administrador de la plataforma puede crear empresas nuevas, un cliente no puede
+     * autoservirse una empresa extra desde "Crear Nueva Empresa".
      */
     public function create(User $user): bool
     {
-        return true;
+        return (bool) Auth::user()?->is_admin;
     }
 
     /**
