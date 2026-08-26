@@ -13,15 +13,21 @@
                         <h4 class="font-semibold text-slate-900">{{ $employee->name }}</h4>
                         <p class="text-sm text-slate-500 mt-0.5">{{ App\Livewire\Crm\DigitalEmployees::TASK_LABELS[$employee->task_type] ?? $employee->task_type }}</p>
                     </div>
-                    <button
-                        wire:click="toggleActive({{ $employee->id }})"
-                        class="rounded-full px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider whitespace-nowrap {{ $employee->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}"
-                    >
-                        {{ $employee->is_active ? 'Activo' : 'Apagado' }}
-                    </button>
+                    @can('manage', auth()->user()->currentTeam)
+                        <button
+                            wire:click="toggleActive({{ $employee->id }})"
+                            class="rounded-full px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider whitespace-nowrap {{ $employee->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}"
+                        >
+                            {{ $employee->is_active ? 'Activo' : 'Apagado' }}
+                        </button>
+                    @else
+                        <span class="rounded-full px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider whitespace-nowrap {{ $employee->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                            {{ $employee->is_active ? 'Activo' : 'Apagado' }}
+                        </span>
+                    @endcan
                 </div>
 
-                @if ($editingId === $employee->id)
+                @if ($editingId === $employee->id && Gate::allows('manage', auth()->user()->currentTeam))
                     <form wire:submit="save" class="mt-4 space-y-4 border-t border-slate-200 pt-4">
                         <div>
                             <label class="block font-mono text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Nombre</label>
@@ -49,9 +55,11 @@
                     </form>
                 @else
                     <p class="mt-3 text-sm text-slate-600 whitespace-pre-line line-clamp-3">{{ $employee->system_prompt }}</p>
-                    <button wire:click="edit({{ $employee->id }})" class="mt-3 text-sm font-medium text-accent hover:text-accent-hover">
-                        Editar instrucciones
-                    </button>
+                    @can('manage', auth()->user()->currentTeam)
+                        <button wire:click="edit({{ $employee->id }})" class="mt-3 text-sm font-medium text-accent hover:text-accent-hover">
+                            Editar instrucciones
+                        </button>
+                    @endcan
                 @endif
 
                 @if ($employee->tasks->isNotEmpty())

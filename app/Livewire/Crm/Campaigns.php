@@ -4,6 +4,7 @@ namespace App\Livewire\Crm;
 
 use App\Jobs\ExecuteDigitalEmployeeTask;
 use App\Models\Campaign;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -114,6 +115,8 @@ class Campaigns extends Component
 
     public function delete(Campaign $campaign): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $campaign->delete();
     }
 

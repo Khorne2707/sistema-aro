@@ -3,6 +3,7 @@
 namespace App\Livewire\Crm;
 
 use App\Models\Company;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -48,6 +49,8 @@ class Companies extends Component
 
     public function delete(Company $company): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $company->delete();
     }
 

@@ -192,6 +192,38 @@ y comparado con `hash_equals`-equivalente (`!==`) en `callback()` antes de tocar
 - No hace falta ningún dominio nuevo para esto (a diferencia de Resend) — el callback URL
   usa el dominio que ya tiene la app en Railway.
 
+## Roles de equipo: Gerente vs. Colaborador — conectado el 26 de agosto de 2026
+
+Jetstream trae dos roles por team: `admin` (mostrado como "Gerente") y `editor` (mostrado
+como "Colaborador") — ver `app/Providers/JetstreamServiceProvider.php`. Hasta esta fecha
+eran solo una etiqueta sin efecto real; ahora sí restringen algo, vía una nueva ability
+`TeamPolicy::manage()`: `$user->ownsTeam($team) || $user->hasTeamPermission($team, 'delete')`
+— el dueño del team SIEMPRE pasa, un Gerente pasa porque su rol tiene el permiso `delete`
+definido en Jetstream, un Colaborador nunca pasa (su rol no incluye `delete`).
+
+**Qué requiere ser Gerente (o dueño):**
+- Eliminar registros: `Contacts::delete()`, `Companies::delete()`, `Campaigns::delete()`,
+  `MessageTemplates::delete()`.
+- Cualquier mutación en Mensajes Automáticos (`MessageTemplates::save()`/`toggleActive()`,
+  no solo `delete()`) y en Empleados Digitales (`DigitalEmployees::save()`/`toggleActive()`)
+  — son configuración que afecta a todo el equipo, no solo el trabajo de una persona.
+- Conectar/desconectar Meta Ads (`MetaOAuthController`, `MetaAdsSettings`) — reemplazó el
+  chequeo anterior de `Gate::authorize('update', $team)` (que seguía siendo solo-dueño; ese
+  ability sigue existiendo tal cual para lo que sí debe ser exclusivo del dueño, como
+  cambiar el nombre del team vía `UpdateTeamName`).
+- Ver Reportes (`Reports::mount()`, `ReportPdfController::show()`) — a petición explícita de
+  Jonathan, no es algo que se infiera del resto del patrón.
+
+**Qué NO requiere ser Gerente** (cualquier miembro del team puede hacerlo — el día a día):
+crear/editar contactos, negocios, propuestas, actividades/seguimientos, cambiar de etapa un
+negocio, cambiar el estado de seguimiento de un contacto, crear campañas (solo eliminarlas
+es de Gerente).
+
+Cada gate está duplicado en dos capas — el método del componente Livewire (la barrera real)
+Y el botón/link en el Blade correspondiente (`@can('manage', ...)`, para que un Colaborador
+ni siquiera vea el botón que le daría 403) — si agregas una acción nueva a cualquiera de
+estas pantallas, replica ambas capas o quedará un botón visible que truena al usarlo.
+
 ## Pendientes reales (no inventes que ya están resueltos)
 
 - Chatwoot pausado → reactivar servicios + Sidekiq + conectar WhatsApp (Embedded Signup

@@ -4,6 +4,7 @@ namespace App\Livewire\Crm;
 
 use App\Jobs\ExecuteDigitalEmployeeTask;
 use App\Models\MessageTemplate;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -77,6 +78,8 @@ class MessageTemplates extends Component
 
     public function save(): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $this->validate();
 
         auth()->user()->currentTeam->messageTemplates()->create([
@@ -95,11 +98,15 @@ class MessageTemplates extends Component
 
     public function toggleActive(MessageTemplate $messageTemplate): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $messageTemplate->update(['is_active' => ! $messageTemplate->is_active]);
     }
 
     public function delete(MessageTemplate $messageTemplate): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $messageTemplate->delete();
     }
 

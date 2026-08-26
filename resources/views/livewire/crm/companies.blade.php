@@ -56,9 +56,11 @@
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $company->rfc ?? '—' }}</td>
                         <td class="px-6 py-4 text-sm text-slate-500">{{ $company->industry ?? '—' }}</td>
                         <td class="px-6 py-4 text-right text-sm">
-                            <button wire:click="delete({{ $company->id }})" wire:confirm="¿Eliminar esta empresa?" class="text-rose-600 hover:text-rose-800">
-                                Eliminar
-                            </button>
+                            @can('manage', auth()->user()->currentTeam)
+                                <button wire:click="delete({{ $company->id }})" wire:confirm="¿Eliminar esta empresa?" class="text-rose-600 hover:text-rose-800">
+                                    Eliminar
+                                </button>
+                            @endcan
                         </td>
                     </tr>
                 @empty

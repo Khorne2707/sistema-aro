@@ -3,6 +3,7 @@
 namespace App\Livewire\Crm;
 
 use App\Models\DigitalEmployee;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -44,6 +45,8 @@ class DigitalEmployees extends Component
 
     public function save(): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $this->validate();
 
         $employee = DigitalEmployee::findOrFail($this->editingId);
@@ -60,6 +63,8 @@ class DigitalEmployees extends Component
 
     public function toggleActive(DigitalEmployee $digitalEmployee): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $digitalEmployee->update(['is_active' => ! $digitalEmployee->is_active]);
     }
 

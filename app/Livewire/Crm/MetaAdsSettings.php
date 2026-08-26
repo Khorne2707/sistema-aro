@@ -13,14 +13,14 @@ class MetaAdsSettings extends Component
 {
     public function mount(): void
     {
-        Gate::authorize('update', Auth::user()->currentTeam);
+        Gate::authorize('manage', Auth::user()->currentTeam);
     }
 
     public function disconnect(): void
     {
         $team = Auth::user()->currentTeam;
 
-        Gate::authorize('update', $team);
+        Gate::authorize('manage', $team);
 
         $team->update([
             'meta_page_id' => null,

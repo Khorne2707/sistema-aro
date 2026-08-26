@@ -73,4 +73,14 @@ class TeamPolicy
     {
         return $user->ownsTeam($team);
     }
+
+    /**
+     * Determine whether the user can manage team-wide configuration: eliminar
+     * registros, editar Empleados Digitales/Mensajes Automáticos, conectar
+     * integraciones (Meta Ads), y ver Reportes. Dueño del team o rol "Gerente".
+     */
+    public function manage(User $user, Team $team): bool
+    {
+        return $user->ownsTeam($team) || $user->hasTeamPermission($team, 'delete');
+    }
 }

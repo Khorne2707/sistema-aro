@@ -18,7 +18,7 @@ class MetaOAuthController extends Controller
 
     public function redirect(Request $request): RedirectResponse
     {
-        Gate::authorize('update', Auth::user()->currentTeam);
+        Gate::authorize('manage', Auth::user()->currentTeam);
 
         $state = Str::random(40);
         $request->session()->put('meta_oauth_state', $state);
@@ -73,7 +73,7 @@ class MetaOAuthController extends Controller
 
     public function choosePage(Request $request)
     {
-        Gate::authorize('update', Auth::user()->currentTeam);
+        Gate::authorize('manage', Auth::user()->currentTeam);
 
         $pages = collect($request->session()->get('meta_oauth_pages', []));
 
@@ -86,7 +86,7 @@ class MetaOAuthController extends Controller
 
     public function selectPage(Request $request): RedirectResponse
     {
-        Gate::authorize('update', Auth::user()->currentTeam);
+        Gate::authorize('manage', Auth::user()->currentTeam);
 
         $request->validate(['page_id' => 'required|string']);
 
@@ -103,7 +103,7 @@ class MetaOAuthController extends Controller
 
     protected function connectPage(Team $team, array $page): RedirectResponse
     {
-        Gate::authorize('update', $team);
+        Gate::authorize('manage', $team);
 
         $team->update([
             'meta_page_id' => $page['id'],

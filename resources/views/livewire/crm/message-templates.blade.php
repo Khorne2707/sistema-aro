@@ -2,9 +2,11 @@
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="flex items-center justify-between mb-2">
         <h3 class="text-lg font-semibold text-slate-900">Mensajes Automáticos</h3>
-        <button wire:click="create" class="inline-flex items-center gap-1 px-4 py-2 bg-accent border border-transparent rounded-md font-medium text-sm text-white hover:bg-accent-hover">
-            + Nueva plantilla
-        </button>
+        @can('manage', auth()->user()->currentTeam)
+            <button wire:click="create" class="inline-flex items-center gap-1 px-4 py-2 bg-accent border border-transparent rounded-md font-medium text-sm text-white hover:bg-accent-hover">
+                + Nueva plantilla
+            </button>
+        @endcan
     </div>
     <p class="text-sm text-slate-500 mb-6 max-w-2xl">
         Estas plantillas se envían solas por WhatsApp cuando ocurre el evento que elijas — por ejemplo, en cuanto entra un contacto nuevo. Usa <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">@{{nombre}}</code>, <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">@{{telefono}}</code> o <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">@{{empresa}}</code> dentro del mensaje para personalizarlo.
@@ -133,14 +135,22 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-sm">
-                            <button wire:click="toggleActive({{ $template->id }})" class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ $template->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
-                                {{ $template->is_active ? 'Activa' : 'Pausada' }}
-                            </button>
+                            @can('manage', auth()->user()->currentTeam)
+                                <button wire:click="toggleActive({{ $template->id }})" class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ $template->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                                    {{ $template->is_active ? 'Activa' : 'Pausada' }}
+                                </button>
+                            @else
+                                <span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider {{ $template->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                                    {{ $template->is_active ? 'Activa' : 'Pausada' }}
+                                </span>
+                            @endcan
                         </td>
                         <td class="px-6 py-4 text-right text-sm">
-                            <button wire:click="delete({{ $template->id }})" wire:confirm="¿Eliminar esta plantilla?" class="text-rose-600 hover:text-rose-800">
-                                Eliminar
-                            </button>
+                            @can('manage', auth()->user()->currentTeam)
+                                <button wire:click="delete({{ $template->id }})" wire:confirm="¿Eliminar esta plantilla?" class="text-rose-600 hover:text-rose-800">
+                                    Eliminar
+                                </button>
+                            @endcan
                         </td>
                     </tr>
                 @empty

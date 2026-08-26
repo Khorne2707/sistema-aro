@@ -61,9 +61,11 @@
                             {{ __('Empleados Digitales') }}
                         </x-nav-link>
 
-                        <x-nav-link class="shrink-0" href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
-                            {{ __('Reportes') }}
-                        </x-nav-link>
+                        @can('manage', Auth::user()->currentTeam)
+                            <x-nav-link class="shrink-0" href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
+                                {{ __('Reportes') }}
+                            </x-nav-link>
+                        @endcan
                     </div>
 
                     <button type="button" x-on:click="scrollNav(1)" class="shrink-0 p-1 text-slate-400 hover:text-slate-700">
@@ -108,7 +110,7 @@
                                         {{ __('Configuración de la Empresa') }}
                                     </x-dropdown-link>
 
-                                    @can('update', Auth::user()->currentTeam)
+                                    @can('manage', Auth::user()->currentTeam)
                                         <x-dropdown-link href="{{ route('crm.meta-ads.index') }}">
                                             {{ __('Meta Ads (Lead Ads)') }}
                                         </x-dropdown-link>
@@ -256,9 +258,11 @@
                 {{ __('Empleados Digitales') }}
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
-                {{ __('Reportes') }}
-            </x-responsive-nav-link>
+            @can('manage', Auth::user()->currentTeam)
+                <x-responsive-nav-link href="{{ route('crm.reports.index') }}" :active="request()->routeIs('crm.reports.*')">
+                    {{ __('Reportes') }}
+                </x-responsive-nav-link>
+            @endcan
         </div>
 
         <!-- Responsive Settings Options -->
@@ -321,7 +325,7 @@
                         {{ __('Configuración de la Empresa') }}
                     </x-responsive-nav-link>
 
-                    @can('update', Auth::user()->currentTeam)
+                    @can('manage', Auth::user()->currentTeam)
                         <x-responsive-nav-link href="{{ route('crm.meta-ads.index') }}" :active="request()->routeIs('crm.meta-ads.*')">
                             {{ __('Meta Ads (Lead Ads)') }}
                         </x-responsive-nav-link>

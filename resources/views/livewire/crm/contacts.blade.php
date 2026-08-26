@@ -83,9 +83,11 @@
                             </select>
                         </td>
                         <td class="px-6 py-4 text-right text-sm">
-                            <button wire:click="delete({{ $contact->id }})" wire:confirm="¿Eliminar este contacto?" class="text-rose-600 hover:text-rose-800">
-                                Eliminar
-                            </button>
+                            @can('manage', auth()->user()->currentTeam)
+                                <button wire:click="delete({{ $contact->id }})" wire:confirm="¿Eliminar este contacto?" class="text-rose-600 hover:text-rose-800">
+                                    Eliminar
+                                </button>
+                            @endcan
                         </td>
                     </tr>
                 @empty

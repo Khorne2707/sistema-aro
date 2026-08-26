@@ -5,6 +5,7 @@ namespace App\Livewire\Crm;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Services\MessageAutomationService;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -55,6 +56,8 @@ class Contacts extends Component
 
     public function delete(Contact $contact): void
     {
+        Gate::authorize('manage', auth()->user()->currentTeam);
+
         $contact->delete();
     }
 
