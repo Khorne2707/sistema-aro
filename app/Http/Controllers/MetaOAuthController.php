@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PlatformSetting;
 use App\Models\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class MetaOAuthController extends Controller
         $request->session()->put('meta_oauth_state', $state);
 
         $query = http_build_query([
-            'client_id' => config('services.meta.app_id'),
+            'client_id' => PlatformSetting::get('meta_app_id'),
             'redirect_uri' => route('crm.meta-oauth.callback'),
             'state' => $state,
             'scope' => self::SCOPES,
@@ -123,8 +124,8 @@ class MetaOAuthController extends Controller
         }
 
         $shortLived = Http::get('https://graph.facebook.com/v21.0/oauth/access_token', [
-            'client_id' => config('services.meta.app_id'),
-            'client_secret' => config('services.meta.app_secret'),
+            'client_id' => PlatformSetting::get('meta_app_id'),
+            'client_secret' => PlatformSetting::get('meta_app_secret'),
             'redirect_uri' => route('crm.meta-oauth.callback'),
             'code' => $code,
         ]);
@@ -137,8 +138,8 @@ class MetaOAuthController extends Controller
 
         $longLived = Http::get('https://graph.facebook.com/v21.0/oauth/access_token', [
             'grant_type' => 'fb_exchange_token',
-            'client_id' => config('services.meta.app_id'),
-            'client_secret' => config('services.meta.app_secret'),
+            'client_id' => PlatformSetting::get('meta_app_id'),
+            'client_secret' => PlatformSetting::get('meta_app_secret'),
             'fb_exchange_token' => $shortLived->json('access_token'),
         ]);
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\CheckRecurringMessages;
 use App\Livewire\Admin\CreateCompany;
+use App\Livewire\Admin\PlatformSettings;
 use App\Livewire\Crm\Campaigns;
 use App\Livewire\Crm\Companies;
 use App\Livewire\Crm\ContactShow;
@@ -48,6 +49,7 @@ Route::middleware([
 
     Route::middleware('admin')->group(function () {
         Route::get('/admin/empresas/crear', CreateCompany::class)->name('admin.companies.create');
+        Route::get('/admin/configuracion', PlatformSettings::class)->name('admin.settings.index');
     });
 
     Route::middleware(['subscribed', CheckRecurringMessages::class])->group(function () {

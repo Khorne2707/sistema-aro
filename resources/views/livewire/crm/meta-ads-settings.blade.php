@@ -12,7 +12,7 @@
         @if (! $metaAppConfigured)
             <div class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-5">
                 <p class="text-sm text-amber-800">
-                    {{ __('Esta función todavía no está activa: falta configurar META_APP_ID y META_APP_SECRET en el servidor (se obtienen al crear la App en developers.facebook.com).') }}
+                    {{ __('Esta función todavía no está activa: falta cargar el App ID y App Secret de Meta en Configuración de la Plataforma (Admin) — se obtienen al crear la App en developers.facebook.com.') }}
                 </p>
             </div>
         @endif
@@ -100,7 +100,7 @@
 
             <ol start="5" class="mt-3 space-y-2 text-sm text-slate-600 list-decimal list-inside">
                 <li>{{ __('Mientras la App esté en modo desarrollo, solo pueden conectar su Página las cuentas de Facebook que agregues como Admin/Desarrollador/Tester en Roles de la App — así puedes probar con la Página real de una empresa antes de pedirle revisión a Meta.') }}</li>
-                <li>{{ __('Copia el App ID y el App Secret y pásamelos para terminar de activar esta pantalla.') }}</li>
+                <li>{{ __('Copia el App ID y el App Secret y pégalos en Configuración de la Plataforma (Admin), en el menú de tu cuenta.') }}</li>
             </ol>
         </div>
     </div>

@@ -180,6 +180,10 @@
                                 <x-dropdown-link href="{{ route('admin.companies.create') }}">
                                     {{ __('Crear Empresa Nueva (Admin)') }}
                                 </x-dropdown-link>
+
+                                <x-dropdown-link href="{{ route('admin.settings.index') }}">
+                                    {{ __('Configuración de la Plataforma (Admin)') }}
+                                </x-dropdown-link>
                             @endif
 
                             <div class="border-t border-slate-200"></div>
@@ -287,6 +291,10 @@
                 @if (Auth::user()->is_admin)
                     <x-responsive-nav-link href="{{ route('admin.companies.create') }}" :active="request()->routeIs('admin.companies.create')">
                         {{ __('Crear Empresa Nueva (Admin)') }}
+                    </x-responsive-nav-link>
+
+                    <x-responsive-nav-link href="{{ route('admin.settings.index') }}" :active="request()->routeIs('admin.settings.index')">
+                        {{ __('Configuración de la Plataforma (Admin)') }}
                     </x-responsive-nav-link>
                 @endif
 

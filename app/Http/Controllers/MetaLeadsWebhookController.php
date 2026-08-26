@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\Contact;
+use App\Models\PlatformSetting;
 use App\Models\Team;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -49,7 +50,7 @@ class MetaLeadsWebhookController extends Controller
 
     protected function hasValidSignature(Request $request): bool
     {
-        $appSecret = config('services.meta.app_secret');
+        $appSecret = PlatformSetting::get('meta_app_secret');
         $signatureHeader = $request->header('X-Hub-Signature-256', '');
 
         if (blank($appSecret) || ! str_starts_with($signatureHeader, 'sha256=')) {

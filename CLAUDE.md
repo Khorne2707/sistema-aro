@@ -138,10 +138,23 @@ pipeline del team + una `Activity` tipo nota con cualquier pregunta extra del fo
 (presupuesto, zona de interés, etc.).
 
 - Seguridad del webhook de leads: la verificación GET usa `META_WEBHOOK_VERIFY_TOKEN`
-  (inventado por nosotros, ya generado y en `.env`/Railway); el POST real se valida con
-  `X-Hub-Signature-256` (HMAC-SHA256 contra `META_APP_SECRET`) — sin firma válida, 403.
-  La ruta está excluida de CSRF en `bootstrap/app.php` (`preventRequestForgery except`),
-  igual que Chatwoot/Stripe.
+  (inventado por nosotros, ya generado y en `.env`/Railway — este sí sigue siendo variable
+  de entorno); el POST real se valida con `X-Hub-Signature-256` (HMAC-SHA256 contra el App
+  Secret) — sin firma válida, 403. La ruta está excluida de CSRF en `bootstrap/app.php`
+  (`preventRequestForgery except`), igual que Chatwoot/Stripe.
+
+**El App ID y App Secret de Meta NO viven en `.env`/Railway — viven en la tabla
+`platform_settings`** (`App\Models\PlatformSetting`, columna `value` cifrada con cast
+`encrypted`, `get($key)`/`set($key, $value)` estáticos), cargados desde
+`/admin/configuracion` (Livewire `App\Livewire\Admin\PlatformSettings`, detrás del
+middleware `admin`). Se decidió así a propósito: son credenciales que Jonathan necesita
+poder pegar él mismo dentro del sistema, sin tener que compartirlas por fuera (chat, correo,
+etc.) cada vez que las regenere. Es la única configuración de servidor que funciona así por
+ahora — todo lo demás (Resend, Chatwoot, Stripe) sigue en variables de entorno. Si se agregan
+más integraciones con el mismo requisito, `platform_settings` ya es el lugar para eso.
+`MetaOAuthController` y `MetaLeadsWebhookController` leen de ahí con
+`PlatformSetting::get('meta_app_id')` / `PlatformSetting::get('meta_app_secret')` — no con
+`config('services.meta.*')`.
 
 **Conexión de cada Página: OAuth ("Conectar con Facebook"), no token pegado a mano.**
 Cada team se conecta desde `/crm/meta-ads` con un botón que lo manda a
@@ -159,14 +172,14 @@ el error más fácil de pasar por alto en esta integración.
 Protección CSRF del propio flujo OAuth: `state` aleatorio guardado en sesión en `redirect()`
 y comparado con `hash_equals`-equivalente (`!==`) en `callback()` antes de tocar nada.
 
-- **Nada de esto funciona todavía en producción** porque `META_APP_ID`/`META_APP_SECRET`
-  están vacíos — la App de Meta for Developers todavía no existe. Falta que Jonathan: (1)
-  cree la App en developers.facebook.com, tipo "Negocios", con los productos "Facebook
-  Login" + "Webhooks"; (2) en Webhooks, use la URL y el verify token que muestra
-  `/crm/meta-ads` y suscriba el campo `leadgen`; (3) en Facebook Login → Configuración,
-  agregue la URL de redirección OAuth que también muestra esa pantalla; (4) me pase el App
-  ID y App Secret para cargarlos en `.env` y Railway
-  (`railway variables --service sistema-aro-web`).
+- **Nada de esto funciona todavía en producción** porque `platform_settings` no tiene
+  `meta_app_id`/`meta_app_secret` cargados — la App de Meta for Developers todavía no
+  existe. Falta que Jonathan: (1) cree la App en developers.facebook.com, tipo "Negocios",
+  con los productos "Facebook Login" + "Webhooks"; (2) en Webhooks, use la URL y el verify
+  token que muestra `/crm/meta-ads` y suscriba el campo `leadgen`; (3) en Facebook Login →
+  Configuración, agregue la URL de redirección OAuth que también muestra esa pantalla; (4)
+  pegue el App ID y App Secret él mismo en `/admin/configuracion` — ya no hace falta
+  compartirlos por chat ni tocar `.env`/Railway para esto.
 - **Modelo de negocio real: clientes que llegan con su propio Meta Business ya armado** (no
   es un piloto con el negocio de Jonathan) — por eso se construyó OAuth desde el principio
   en vez del campo de "pega tu token" (ese approach sí se implementó primero pero se
@@ -189,7 +202,8 @@ y comparado con `hash_equals`-equivalente (`!==`) en `callback()` antes de tocar
 - Correo real conectado (Resend) pero limitado al remitente de pruebas hasta que se
   verifique un dominio propio — ver sección de arriba.
 - Meta Ads (Lead Ads) conectado en código pero inactivo hasta que exista la App de Meta y
-  se le pegue `META_APP_SECRET` real — ver sección de arriba.
+  Jonathan pegue el App ID/App Secret reales en `/admin/configuracion` — ver sección de
+  arriba.
 - Sin queue worker real, sin pruebas automatizadas (Pest instalado, sin usar), sin cron
   real en Railway (bloqueado por el plan gratuito — hay un middleware
   `CheckRecurringMessages` como workaround), sin monitoreo de errores, sin respaldos

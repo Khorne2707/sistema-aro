@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Crm;
 
+use App\Models\PlatformSetting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -32,7 +33,7 @@ class MetaAdsSettings extends Component
     {
         return view('livewire.crm.meta-ads-settings', [
             'team' => Auth::user()->currentTeam,
-            'metaAppConfigured' => filled(config('services.meta.app_id')) && filled(config('services.meta.app_secret')),
+            'metaAppConfigured' => filled(PlatformSetting::get('meta_app_id')) && filled(PlatformSetting::get('meta_app_secret')),
             'webhookUrl' => route('meta-leads.webhook'),
             'verifyToken' => config('services.meta.verify_token'),
         ]);
