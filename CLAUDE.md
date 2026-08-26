@@ -40,7 +40,25 @@ producto/negocio; este archivo es la referencia técnica rápida.
   directamente) y variables referenciadas desde `chatwoot-web` (`${{chatwoot-web.VAR}}`) en
   vez de copiadas a mano — si `chatwoot-web` rota una credencial, `chatwoot-sidekiq` la sigue
   automáticamente. El código que los consume (`ChatwootService`, `ChatwootWebhookController`)
-  ya estaba listo y probado con datos simulados desde antes de la pausa.
+  ya estaba listo y probado con datos simulados desde antes de la pausa — "simulados" porque
+  el flujo real de aprovisionamiento (botón "Activar" en Mensajes) nunca había corrido de
+  verdad contra un Chatwoot en producción hasta esta reactivación, y salieron dos bugs reales
+  al probarlo por primera vez:
+  1. **`CHATWOOT_URL`/`CHATWOOT_PLATFORM_API_TOKEN` nunca existieron en Railway para
+     `sistema-aro-web`** — solo en el `.env` local (con un token que ni siquiera era válido:
+     `PlatformApp.all` en la base de Chatwoot estaba vacío). Se creó un Platform App real
+     (`bin/rails runner` vía `railway ssh --service chatwoot-web`) y se cargó su token.
+  2. `CHATWOOT_URL` debe ser la **URL pública** (`https://chatwoot-web-production-9258.up.railway.app`),
+     no el dominio privado (`chatwoot-web.railway.internal`) — Chatwoot tiene `FORCE_SSL=true`,
+     y la red privada de Railway no hace TLS, así que cualquier llamada por HTTP interno cae en
+     un loop de redirección 308 → error SSL. Nada de "usa la red privada, es más rápido" aquí.
+  3. `ChatwootService::createAgentUser()` generaba la contraseña con `str()->random(24)` (solo
+     alfanumérico) — Chatwoot exige al menos un carácter especial y rechazaba la creación del
+     usuario agente siempre. Cambiado a `Str::password(24)` (mismo generador que ya usan
+     `CreateCompany`/`CreateUserForm` para contraseñas reales de usuarios).
+  Verificado de punta a punta vía `railway ssh --service sistema-aro-web -- php artisan
+  tinker`: `ChatwootService::provisionForTeam()` + `generateSsoLink()` + el link de SSO
+  resultante cargando con 200 — antes de pedirle a Jonathan que lo probara desde el navegador.
   Para reactivar un servicio de Railway completamente caído (todos sus deployments
   `REMOVED`, no solo "offline"): `railway redeploy --service <nombre> --from-source -y` — el
   `redeploy` normal falla con "No deployment found" si no hay un deployment previo vivo del
