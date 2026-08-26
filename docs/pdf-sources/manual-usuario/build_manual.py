@@ -98,6 +98,67 @@ def numbered(text):
     doc.add_paragraph(text, style="List Number")
 
 
+def _base_list_number_num_id():
+    for style in doc.styles.element.findall(qn("w:style")):
+        if style.get(qn("w:styleId")) == "ListNumber":
+            num_id_el = style.find(qn("w:pPr")).find(qn("w:numPr")).find(qn("w:numId"))
+            return num_id_el.get(qn("w:val"))
+    return None
+
+
+def _abstract_num_id_for(num_id):
+    for num in doc.part.numbering_part.element.findall(qn("w:num")):
+        if num.get(qn("w:numId")) == str(num_id):
+            return num.find(qn("w:abstractNumId")).get(qn("w:val"))
+    return None
+
+
+_num_id_counter = {}
+
+
+def _new_restarted_num_id():
+    numbering_elem = doc.part.numbering_part.element
+    if "next" not in _num_id_counter:
+        existing = [int(n.get(qn("w:numId"))) for n in numbering_elem.findall(qn("w:num"))]
+        _num_id_counter["next"] = max(existing) + 1
+    new_id = _num_id_counter["next"]
+    _num_id_counter["next"] += 1
+
+    abstract_id = _abstract_num_id_for(_base_list_number_num_id())
+
+    new_num = OxmlElement("w:num")
+    new_num.set(qn("w:numId"), str(new_id))
+    abstract_num_id_el = OxmlElement("w:abstractNumId")
+    abstract_num_id_el.set(qn("w:val"), abstract_id)
+    new_num.append(abstract_num_id_el)
+    lvl_override = OxmlElement("w:lvlOverride")
+    lvl_override.set(qn("w:ilvl"), "0")
+    start_override = OxmlElement("w:startOverride")
+    start_override.set(qn("w:val"), "1")
+    lvl_override.append(start_override)
+    new_num.append(lvl_override)
+    numbering_elem.append(new_num)
+    return new_id
+
+
+def numbered_list(items):
+    """A standalone numbered list that always restarts at 1, independent of any
+    other numbered list elsewhere in the document (Word's 'List Number' style
+    otherwise shares one continuous counter for the whole document)."""
+    num_id = _new_restarted_num_id()
+    for text in items:
+        p = doc.add_paragraph(text, style="List Number")
+        pPr = p._p.get_or_add_pPr()
+        numPr = OxmlElement("w:numPr")
+        ilvl = OxmlElement("w:ilvl")
+        ilvl.set(qn("w:val"), "0")
+        numId_el = OxmlElement("w:numId")
+        numId_el.set(qn("w:val"), str(num_id))
+        numPr.append(ilvl)
+        numPr.append(numId_el)
+        pPr.append(numPr)
+
+
 def add_table(rows, header=True):
     table = doc.add_table(rows=0, cols=len(rows[0]))
     table.style = "Light Grid Accent 1"
@@ -154,7 +215,7 @@ run = p.add_run(" ")
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-run = p.add_run("Documento de referencia para clientes\nVersión 1.0 · Agosto de 2026")
+run = p.add_run("Documento de referencia para clientes\nVersión 1.1 · Agosto de 2026")
 run.font.size = Pt(10.5)
 run.font.color.rgb = MUTED
 
@@ -166,9 +227,10 @@ doc.add_heading("Índice", level=1)
 toc_items = [
     "1. Bienvenida", "2. ¿Qué es Sistema ARO?", "3. Primeros pasos",
     "4. Empresas y Contactos", "5. Negocios", "6. Propuestas", "7. Campañas",
-    "8. Mensajes Automáticos", "9. Empleados Digitales (Inteligencia Artificial)",
-    "10. Bandeja de Mensajes", "11. Reportes", "12. Seguridad de tu cuenta",
-    "13. Roles dentro de tu empresa", "14. Glosario", "15. Contacto y soporte",
+    "8. Meta Ads (Lead Ads)", "9. Mensajes Automáticos",
+    "10. Empleados Digitales (Inteligencia Artificial)",
+    "11. Bandeja de Mensajes", "12. Reportes", "13. Seguridad de tu cuenta",
+    "14. Roles dentro de tu empresa", "15. Glosario", "16. Contacto y soporte",
 ]
 for item in toc_items:
     p = doc.add_paragraph()
@@ -198,10 +260,12 @@ body(
 
 # ================= 3. PRIMEROS PASOS =================
 doc.add_heading("3. Primeros pasos", level=1)
-numbered("Entra a la dirección del sistema que se te compartió, con el usuario (tu correo) y la contraseña que recibiste.")
-numbered("Por seguridad, te recomendamos activar la verificación en dos pasos o una llave de acceso desde tu Perfil apenas entres (ver sección 12).")
-numbered("Si tu empresa apenas está empezando su prueba gratuita, tendrás 14 días para explorar el sistema antes de que se active el cobro.")
-numbered("Si trabajas en equipo, quien administra tu empresa puede darle acceso a tus compañeros desde “Configuración de la Empresa”.")
+numbered_list([
+    "Entra a la dirección del sistema que se te compartió, con el usuario (tu correo) y la contraseña que recibiste.",
+    "Por seguridad, te recomendamos activar la verificación en dos pasos o una llave de acceso desde tu Perfil apenas entres (ver sección 13).",
+    "Si tu empresa apenas está empezando su prueba gratuita, tendrás 14 días para explorar el sistema antes de que se active el cobro.",
+    "Si trabajas en equipo, quien administra tu empresa puede darle acceso a tus compañeros desde “Configuración de la Empresa”.",
+])
 
 # ================= 4. EMPRESAS Y CONTACTOS =================
 doc.add_heading("4. Empresas y Contactos", level=1)
@@ -213,7 +277,7 @@ body(
 body(
     "Cada contacto tiene un estado de seguimiento — Nuevo prospecto, Sin contestar, o En proceso de "
     "venta — que se cambia directamente desde la lista, sin necesidad de abrir su ficha. Cambiar el "
-    "estado puede disparar automáticamente un mensaje configurado para ese momento (ver sección 8)."
+    "estado puede disparar automáticamente un mensaje configurado para ese momento (ver sección 9)."
 )
 
 # ================= 5. NEGOCIOS =================
@@ -250,8 +314,27 @@ note(
     "copy y el plan listos para que tu equipo los use donde publique sus anuncios."
 )
 
-# ================= 8. MENSAJES AUTOMATICOS =================
-doc.add_heading("8. Mensajes Automáticos", level=1)
+# ================= 8. META ADS (LEAD ADS) =================
+doc.add_heading("8. Meta Ads (Lead Ads)", level=1)
+body(
+    "Si generas anuncios de “cliente potencial” (formularios instantáneos) en Facebook o Instagram, "
+    "Sistema ARO puede recibir esos leads automáticamente en cuanto alguien llena el formulario: se "
+    "crean como Contacto nuevo, entran a tu Pipeline de Negocios, y si tienes un Mensaje Automático "
+    "configurado para “contacto nuevo”, le llega solo. Cualquier pregunta adicional del formulario "
+    "(presupuesto, zona de interés, etc.) queda guardada como nota en la ficha del contacto."
+)
+numbered_list([
+    "Entra a “Meta Ads” en el menú y da clic en “Conectar con Facebook”.",
+    "Inicia sesión con la cuenta de Facebook que administra la Página de tu negocio y autoriza el acceso.",
+    "Si esa cuenta administra más de una Página, elige la que quieres conectar a Sistema ARO.",
+])
+note(
+    "Conectar tu Página es un paso único. A partir de ahí, cualquier lead que llegue por un formulario "
+    "de esa Página entra solo al sistema, sin que nadie lo tenga que copiar a mano."
+)
+
+# ================= 9. MENSAJES AUTOMATICOS =================
+doc.add_heading("9. Mensajes Automáticos", level=1)
 body(
     "Plantillas de WhatsApp que se envían solas cuando ocurre un evento: en cuanto entra un contacto "
     "nuevo, o en cuanto un contacto cambia a un estado de seguimiento específico. Puedes configurar que "
@@ -259,8 +342,8 @@ body(
     "texto también se puede redactar con inteligencia artificial."
 )
 
-# ================= 9. EMPLEADOS DIGITALES =================
-doc.add_heading("9. Empleados Digitales (Inteligencia Artificial)", level=1)
+# ================= 10. EMPLEADOS DIGITALES =================
+doc.add_heading("10. Empleados Digitales (Inteligencia Artificial)", level=1)
 body("Son asistentes de inteligencia artificial dedicados a tareas específicas de tu negocio:")
 add_table([
     ["Asistente", "Qué hace"],
@@ -275,39 +358,39 @@ body(
     "siempre deba tener presente — y ver sus últimas respuestas generadas."
 )
 
-# ================= 10. BANDEJA =================
-doc.add_heading("10. Bandeja de Mensajes", level=1)
+# ================= 11. BANDEJA =================
+doc.add_heading("11. Bandeja de Mensajes", level=1)
 body(
     "Un espacio para leer y responder, desde un solo lugar, los mensajes que lleguen por WhatsApp, "
     "Instagram o Facebook Messenger. Cuando llega un mensaje nuevo sin responder, aparece un aviso "
     "visible en el menú de navegación."
 )
 
-# ================= 11. REPORTES =================
-doc.add_heading("11. Reportes", level=1)
+# ================= 12. REPORTES =================
+doc.add_heading("12. Reportes", level=1)
 body(
     "Una pantalla de números clave para tomar decisiones: negocios abiertos, ganados o perdidos y su "
     "valor; seguimientos pendientes o vencidos; propuestas enviadas y su tasa de aceptación; y tareas "
     "ejecutadas por los Empleados Digitales. Se puede exportar a PDF."
 )
 
-# ================= 12. SEGURIDAD =================
-doc.add_heading("12. Seguridad de tu cuenta", level=1)
+# ================= 13. SEGURIDAD =================
+doc.add_heading("13. Seguridad de tu cuenta", level=1)
 body("Desde tu Perfil puedes activar dos capas adicionales de protección, sin costo:")
 bullet("Verificación en dos pasos: usa Google Authenticator (o cualquier app similar) para pedir un código además de tu contraseña al iniciar sesión.")
 bullet("Llaves de acceso: inicia sesión con Touch ID, Face ID, Windows Hello, o una llave de seguridad física, en vez de escribir tu contraseña.")
 body("Te recomendamos activar al menos una de las dos.")
 
-# ================= 13. ROLES =================
-doc.add_heading("13. Roles dentro de tu empresa", level=1)
+# ================= 14. ROLES =================
+doc.add_heading("14. Roles dentro de tu empresa", level=1)
 add_table([
     ["Rol", "Puede hacer"],
     ["Propietario", "Controla la suscripción, crea cuentas nuevas para su equipo, y puede quitar miembros."],
     ["Miembros", "Ven y usan la misma información que el propietario."],
 ])
 
-# ================= 14. GLOSARIO =================
-doc.add_heading("14. Glosario", level=1)
+# ================= 15. GLOSARIO =================
+doc.add_heading("15. Glosario", level=1)
 add_table([
     ["Término", "Significado"],
     ["Empresa", "El espacio privado de tu negocio dentro del sistema."],
@@ -316,10 +399,11 @@ add_table([
     ["Pipeline", "El flujo de etapas por las que pasa una venta."],
     ["Estado de seguimiento", "La etiqueta (Nuevo prospecto, Sin contestar, En proceso de venta) que dispara los mensajes automáticos de un contacto."],
     ["Llave de acceso", "Forma de iniciar sesión sin contraseña, usando Touch ID, Face ID, Windows Hello o una llave física."],
+    ["Lead Ads", "Anuncios de Facebook o Instagram con formulario instantáneo integrado; sus respuestas pueden llegar solas a Sistema ARO."],
 ])
 
-# ================= 15. CONTACTO =================
-doc.add_heading("15. Contacto y soporte", level=1)
+# ================= 16. CONTACTO =================
+doc.add_heading("16. Contacto y soporte", level=1)
 body(
     "Si tienes dudas sobre el uso del sistema, o encuentras algo que no funciona como esperabas, "
     "contáctanos directamente — estamos dando seguimiento cercano durante esta primera etapa de uso."
@@ -330,7 +414,7 @@ p = doc.add_paragraph()
 p.paragraph_format.space_before = Pt(24)
 run = p.add_run(
     "Sistema ARO · ARO Automatización de Negocios · Este documento es de uso interno para clientes de "
-    "Sistema ARO. Versión 1.0, agosto de 2026."
+    "Sistema ARO. Versión 1.1, agosto de 2026."
 )
 run.font.size = Pt(8.5)
 run.font.color.rgb = MUTED
