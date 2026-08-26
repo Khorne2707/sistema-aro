@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ChatwootWebhookController;
 use App\Http\Controllers\MetaLeadsWebhookController;
+use App\Http\Controllers\MetaOAuthController;
 use App\Http\Controllers\ProposalPdfController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\SubscriptionController;
@@ -72,6 +73,10 @@ Route::middleware([
             Route::get('/mensajes-automaticos', MessageTemplates::class)->name('message-templates.index');
             Route::get('/empleados-digitales', DigitalEmployees::class)->name('digital-employees.index');
             Route::get('/meta-ads', MetaAdsSettings::class)->name('meta-ads.index');
+            Route::get('/meta-ads/conectar', [MetaOAuthController::class, 'redirect'])->name('meta-oauth.redirect');
+            Route::get('/meta-ads/callback', [MetaOAuthController::class, 'callback'])->name('meta-oauth.callback');
+            Route::get('/meta-ads/elegir-pagina', [MetaOAuthController::class, 'choosePage'])->name('meta-oauth.choose-page');
+            Route::post('/meta-ads/elegir-pagina', [MetaOAuthController::class, 'selectPage'])->name('meta-oauth.select-page');
 
             Route::get('/reportes', Reports::class)->name('reports.index');
             Route::get('/reportes/pdf', [ReportPdfController::class, 'show'])->name('reports.pdf');

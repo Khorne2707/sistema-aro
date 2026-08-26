@@ -137,21 +137,45 @@ disparar las plantillas de bienvenida `contact_created`) + un `Deal` en la prime
 pipeline del team + una `Activity` tipo nota con cualquier pregunta extra del formulario
 (presupuesto, zona de interés, etc.).
 
-- Seguridad: la verificación GET del webhook usa `META_WEBHOOK_VERIFY_TOKEN` (inventado por
-  nosotros, ya generado y en `.env`/Railway); el POST real se valida con
+- Seguridad del webhook de leads: la verificación GET usa `META_WEBHOOK_VERIFY_TOKEN`
+  (inventado por nosotros, ya generado y en `.env`/Railway); el POST real se valida con
   `X-Hub-Signature-256` (HMAC-SHA256 contra `META_APP_SECRET`) — sin firma válida, 403.
   La ruta está excluida de CSRF en `bootstrap/app.php` (`preventRequestForgery except`),
   igual que Chatwoot/Stripe.
-- **Nada de esto funciona todavía en producción** porque `META_APP_SECRET` está vacío — la
-  App de Meta for Developers todavía no existe. Falta que Jonathan: (1) cree la App en
-  developers.facebook.com, tipo "Negocios"; (2) agregue el producto Webhooks con la URL y
-  el verify token que muestra `/crm/meta-ads`; (3) suscriba el campo `leadgen`; (4) genere
-  un Page Access Token con permiso `leads_retrieval` para su propia Página y lo pegue en
-  `/crm/meta-ads` junto con el ID de Página; (5) copie el App Secret real a
-  `META_APP_SECRET` en `.env` y en Railway (`railway variables --service sistema-aro-web`).
-  Mientras la App esté en modo desarrollo, Jonathan (como admin de su propia Página) puede
-  probar sin pasar por revisión de Meta — la revisión (`leads_retrieval` para terceros) solo
-  hace falta antes de vender esto a otras empresas.
+
+**Conexión de cada Página: OAuth ("Conectar con Facebook"), no token pegado a mano.**
+Cada team se conecta desde `/crm/meta-ads` con un botón que lo manda a
+`App\Http\Controllers\MetaOAuthController@redirect` → diálogo de Facebook Login → vuelve a
+`@callback`. Ahí se canjea el `code` por un user token de larga duración (dos llamadas a
+`/oauth/access_token`: primero el canje normal, luego `grant_type=fb_exchange_token`), se
+listan las Páginas que administra (`/me/accounts`, cada una ya trae su propio Page Access
+Token — al venir de un user token de larga duración, ese Page Access Token no expira
+mientras la persona no revoque el acceso ni cambie contraseña), y si administra más de una
+se le muestra un selector (`crm/meta-ads-choose-page.blade.php`) antes de guardar. Al
+guardar, además se llama automáticamente a
+`POST /{page-id}/subscribed_apps?subscribed_fields=leadgen` con el Page Access Token — sin
+este paso el Page nunca manda el webhook aunque la App sí esté suscrita a nivel global, es
+el error más fácil de pasar por alto en esta integración.
+Protección CSRF del propio flujo OAuth: `state` aleatorio guardado en sesión en `redirect()`
+y comparado con `hash_equals`-equivalente (`!==`) en `callback()` antes de tocar nada.
+
+- **Nada de esto funciona todavía en producción** porque `META_APP_ID`/`META_APP_SECRET`
+  están vacíos — la App de Meta for Developers todavía no existe. Falta que Jonathan: (1)
+  cree la App en developers.facebook.com, tipo "Negocios", con los productos "Facebook
+  Login" + "Webhooks"; (2) en Webhooks, use la URL y el verify token que muestra
+  `/crm/meta-ads` y suscriba el campo `leadgen`; (3) en Facebook Login → Configuración,
+  agregue la URL de redirección OAuth que también muestra esa pantalla; (4) me pase el App
+  ID y App Secret para cargarlos en `.env` y Railway
+  (`railway variables --service sistema-aro-web`).
+- **Modelo de negocio real: clientes que llegan con su propio Meta Business ya armado** (no
+  es un piloto con el negocio de Jonathan) — por eso se construyó OAuth desde el principio
+  en vez del campo de "pega tu token" (ese approach sí se implementó primero pero se
+  reemplazó por completo). Mientras la App de Meta esté en modo desarrollo, solo pueden
+  completar el flujo de OAuth las cuentas de Facebook agregadas como Admin/Desarrollador/
+  Tester en Roles de la App — así se puede probar con la Página real de una empresa cliente
+  sin esperar la revisión de Meta. La revisión (`leads_retrieval` en Advanced Access) +
+  verificación de negocio en Meta Business Manager solo hace falta cuando se quiera que
+  cualquier empresa se conecte sola, sin que Jonathan la agregue como tester primero.
 - No hace falta ningún dominio nuevo para esto (a diferencia de Resend) — el callback URL
   usa el dominio que ya tiene la app en Railway.
 
