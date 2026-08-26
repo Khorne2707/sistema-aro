@@ -197,9 +197,11 @@
           <tr><td>Mensajes Automáticos</td><td><code>MessageTemplates</code></td><td>Plantillas de WhatsApp disparadas por evento (contacto nuevo, o entrada a un estado de seguimiento) con frecuencia configurable de reenvío</td></tr>
           <tr><td>Bandeja de Mensajes</td><td><code>Inbox</code></td><td>Conexión con Chatwoot, chatbot on/off, aviso de "necesita respuesta"</td></tr>
           <tr><td>Empleados Digitales</td><td><code>DigitalEmployees</code></td><td>Editar <code>name</code>/<code>role_description</code>/<code>system_prompt</code> de cada uno de los 4 empleados, activar/desactivar, ver sus últimas respuestas generadas. Antes de esto, el <code>system_prompt</code> solo se podía cambiar editando código directamente</td></tr>
-          <tr><td>Reportes</td><td><code>Reports</code></td><td>Agregados de CRM, propuestas y ejecuciones de IA + exportación a PDF</td></tr>
+          <tr><td>Reportes</td><td><code>Reports</code></td><td>Agregados de CRM, propuestas y ejecuciones de IA + exportación a PDF. Solo Propietario/Gerente (ver Seguridad → Roles)</td></tr>
+          <tr><td>Meta Ads (Lead Ads)</td><td><code>MetaAdsSettings</code>, <code>MetaOAuthController</code></td><td>Conectar la Página de Facebook del team vía OAuth ("Conectar con Facebook"): canjea el <code>code</code> por un user token de larga duración, lista las Páginas administradas, y suscribe la Página elegida al webhook de <code>leadgen</code>. Los leads entran solos como <code>Contact</code> + <code>Deal</code> vía <code>MetaLeadsWebhookController</code> (ruta pública, fuera del middleware de auth). Solo Propietario/Gerente</td></tr>
           <tr><td>Crear Cuenta Nueva</td><td><code>Teams\CreateUserForm</code></td><td>El owner crea cuentas para su equipo (registro público está cerrado)</td></tr>
           <tr><td>Crear Empresa Nueva</td><td><code>Admin\CreateCompany</code></td><td>Solo <code>is_admin</code> + 2FA confirmado. Da de alta empresas cliente nuevas manualmente</td></tr>
+          <tr><td>Configuración de la Plataforma</td><td><code>Admin\PlatformSettings</code></td><td>Solo <code>is_admin</code>. Guarda credenciales de servidor que aplican a todo Sistema ARO (hoy: App ID/Secret de Meta) en la tabla <code>platform_settings</code>, cifradas, en vez de en <code>.env</code>/Railway — para que <code>is_admin</code> las pueda rotar sin compartirlas por fuera del sistema</td></tr>
         </table>
       </div>
       <div class="callout warn">
@@ -229,10 +231,19 @@
         <code>EnsureUserIsAdmin</code> exige <code>is_admin = true</code> <strong>y</strong> <code>two_factor_confirmed_at</code> no nulo — si el 2FA no está activo, redirige al Perfil con un aviso, no solo oculta el botón. <code>is_admin</code> nunca está en <code>$fillable</code>, así que no hay forma de auto-otorgárselo desde ningún formulario.
       </p>
 
+      <h3>Roles dentro de un team: Gerente vs. Colaborador</h3>
+      <p>
+        Jetstream trae dos roles (<code>admin</code> → "Gerente", <code>editor</code> → "Colaborador") que, hasta el 26 de agosto de 2026, eran solo una etiqueta sin efecto: cualquier miembro del team tenía el mismo acceso. Ahora una nueva ability <code>TeamPolicy::manage()</code> (<code>$user-&gt;ownsTeam($team) || $user-&gt;hasTeamPermission($team, 'delete')</code>) gatea eliminar registros, editar Mensajes Automáticos/Empleados Digitales, conectar Meta Ads, y ver Reportes — el trabajo del día a día (contactos, negocios, propuestas, seguimientos) sigue abierto a cualquiera. Cada gate está en dos capas: el método del componente Livewire (la barrera real) y <code>@can('manage', ...)</code> en el Blade (para que un Colaborador no vea un botón que le daría 403).
+      </p>
+      <p>
+        <code>TeamPolicy::create()</code> también dejó de regresar <code>true</code> a secas (el default de Jetstream permitía que cualquier usuario logueado se autosirviera una empresa nueva desde "Crear Nueva Empresa"). Ahora solo el administrador de la plataforma puede crear empresas — pero el chequeo evalúa <code>Auth::user()?->is_admin</code>, no el parámetro <code>$user</code> del método: <code>CreateTeam::create()</code> (compartido entre el autoservicio y <code>Admin\CreateCompany</code>) llama <code>Gate::forUser($owner)</code> con <code>$owner</code> siendo el cliente nuevo recién creado, nunca <code>is_admin</code> — evaluar el parámetro habría bloqueado también el alta de empresas de Jonathan.
+      </p>
+
       <h3>Webhooks y servicios externos</h3>
       <ul>
         <li>Stripe: firma verificada automáticamente por Cashier.</li>
         <li><code>/webhooks/chatwoot/{team}</code>: antes no verificaba nada — cualquiera podía inyectar contactos/mensajes falsos a cualquier equipo por ID y hacer gastar llamadas a la IA. Ahora exige un secreto compartido (<code>CHATWOOT_WEBHOOK_SECRET</code>, comparado con <code>hash_equals</code>) como query param, más un límite de 120 peticiones/minuto.</li>
+        <li><code>/webhooks/meta-leads</code>: ruta global (Meta solo permite un callback URL por App, no uno por team). La verificación GET compara <code>hub.verify_token</code> contra <code>META_WEBHOOK_VERIFY_TOKEN</code>; el POST real exige <code>X-Hub-Signature-256</code> (HMAC-SHA256 contra el App Secret guardado en <code>platform_settings</code>) — sin firma válida, 403. Excluida de CSRF en <code>bootstrap/app.php</code> igual que Chatwoot/Stripe.</li>
       </ul>
 
       <h3>Encabezados HTTP</h3>

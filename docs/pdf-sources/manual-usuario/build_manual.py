@@ -215,7 +215,7 @@ run = p.add_run(" ")
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-run = p.add_run("Documento de referencia para clientes\nVersión 1.1 · Agosto de 2026")
+run = p.add_run("Documento de referencia para clientes\nVersión 1.2 · Agosto de 2026")
 run.font.size = Pt(10.5)
 run.font.color.rgb = MUTED
 
@@ -330,7 +330,8 @@ numbered_list([
 ])
 note(
     "Conectar tu Página es un paso único. A partir de ahí, cualquier lead que llegue por un formulario "
-    "de esa Página entra solo al sistema, sin que nadie lo tenga que copiar a mano."
+    "de esa Página entra solo al sistema, sin que nadie lo tenga que copiar a mano. Solo el Propietario "
+    "o un Gerente pueden conectarla (ver sección 14)."
 )
 
 # ================= 9. MENSAJES AUTOMATICOS =================
@@ -339,7 +340,9 @@ body(
     "Plantillas de WhatsApp que se envían solas cuando ocurre un evento: en cuanto entra un contacto "
     "nuevo, o en cuanto un contacto cambia a un estado de seguimiento específico. Puedes configurar que "
     "un mensaje se repita cada cierta cantidad de días mientras el contacto siga en ese estado. El "
-    "texto también se puede redactar con inteligencia artificial."
+    "texto también se puede redactar con inteligencia artificial. Crear, editar y pausar plantillas es "
+    "cosa del Propietario o un Gerente (ver sección 14) — cualquier persona del equipo puede ver cuáles "
+    "están activas."
 )
 
 # ================= 10. EMPLEADOS DIGITALES =================
@@ -355,7 +358,8 @@ add_table([
 body(
     "Desde la pantalla “Empleados Digitales” del menú puedes editar directamente las "
     "instrucciones de cada asistente — su tono, sus reglas, o cualquier información de tu negocio que "
-    "siempre deba tener presente — y ver sus últimas respuestas generadas."
+    "siempre deba tener presente — y ver sus últimas respuestas generadas. Editar sus instrucciones es "
+    "cosa del Propietario o un Gerente (ver sección 14)."
 )
 
 # ================= 11. BANDEJA =================
@@ -371,7 +375,8 @@ doc.add_heading("12. Reportes", level=1)
 body(
     "Una pantalla de números clave para tomar decisiones: negocios abiertos, ganados o perdidos y su "
     "valor; seguimientos pendientes o vencidos; propuestas enviadas y su tasa de aceptación; y tareas "
-    "ejecutadas por los Empleados Digitales. Se puede exportar a PDF."
+    "ejecutadas por los Empleados Digitales. Se puede exportar a PDF. Solo el Propietario o un Gerente "
+    "pueden ver esta pantalla (ver sección 14)."
 )
 
 # ================= 13. SEGURIDAD =================
@@ -383,10 +388,17 @@ body("Te recomendamos activar al menos una de las dos.")
 
 # ================= 14. ROLES =================
 doc.add_heading("14. Roles dentro de tu empresa", level=1)
+body(
+    "Al crear la cuenta de cada persona de tu equipo, eliges si es Gerente o Colaborador — el "
+    "rol de Propietario es automático para quien dio de alta la empresa. Los tres pueden usar "
+    "el sistema día a día por igual; la diferencia está en quién puede tocar configuración que "
+    "afecta a todo el equipo."
+)
 add_table([
     ["Rol", "Puede hacer"],
-    ["Propietario", "Controla la suscripción, crea cuentas nuevas para su equipo, y puede quitar miembros."],
-    ["Miembros", "Ven y usan la misma información que el propietario."],
+    ["Propietario", "Controla la suscripción, crea cuentas nuevas para su equipo, y puede quitar miembros. Además, todo lo que puede hacer un Gerente."],
+    ["Gerente", "Ve y trabaja contactos, negocios y propuestas igual que cualquiera, y además puede eliminar registros, editar los Mensajes Automáticos y los Empleados Digitales, conectar Meta Ads, y ver Reportes."],
+    ["Colaborador", "Ve y trabaja contactos, negocios, propuestas y seguimientos del día a día, pero no puede eliminar registros ni tocar la configuración que afecta a todo el equipo (Mensajes Automáticos, Empleados Digitales, Meta Ads, Reportes)."],
 ])
 
 # ================= 15. GLOSARIO =================
@@ -414,7 +426,7 @@ p = doc.add_paragraph()
 p.paragraph_format.space_before = Pt(24)
 run = p.add_run(
     "Sistema ARO · ARO Automatización de Negocios · Este documento es de uso interno para clientes de "
-    "Sistema ARO. Versión 1.1, agosto de 2026."
+    "Sistema ARO. Versión 1.2, agosto de 2026."
 )
 run.font.size = Pt(8.5)
 run.font.color.rgb = MUTED
