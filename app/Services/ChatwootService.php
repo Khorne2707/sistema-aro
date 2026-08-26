@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class ChatwootService
@@ -42,7 +43,7 @@ class ChatwootService
         $response = $this->client()->post('/users', [
             'name' => $name,
             'email' => $email,
-            'password' => str()->random(24),
+            'password' => Str::password(24),
         ]);
 
         if ($response->failed()) {
